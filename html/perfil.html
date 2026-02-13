@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Usuario</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap">
+    <link rel="stylesheet" href="../css/admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    <section class="subCate-header">
+        <nav>
+            <div class="nav-link" id="navLink">
+                <i class="bi bi-x-circle" onclick="hideMenu()"></i>
+                <ul>
+                    <li><a href="../html/index.html">
+                            <i class="fa-solid fa-house"></i>
+                        </a>
+                    </li>
+                    <li><a href="../html/store.html">
+                            <i class="fa-solid fa-store"></i>
+                        </a>
+                    </li>
+                    <li><a href="../html/contact.html">
+                            <i class="fa-solid fa-phone"></i>
+                        </a>
+                    </li>
+                    <li id="loginItem">
+                        <a href="../html/sign-In.html">
+                            <i class="bi-person-circle"></i>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            <i class="bi bi-list" onclick="showMenu()"></i>
+        </nav>
+        <h1>Mi Perfil</h1>
+    </section>
+
+    <section class="course">
+        <h1>Datos de Usuario</h1>
+        <p>Modifica tu información personal y contraseña.</p>
+        <div class="row admin-row" style="margin-left: 25rem;">
+            <div class="course-col expanded">
+                <h3>Modificar Datos</h3>
+                <form id="modifyProfileForm" class="form-grid">
+                    <div class="form-row">
+                        <label for="user-name">Nombre de Usuario:</label>
+                        <input type="text" id="user-name" value="JuanPerez" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="user-email">Correo Electrónico:</label>
+                        <input type="email" id="user-email" value="juan.perez@email.com" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="old-password">Contraseña Anterior:</label>
+                        <input type="password" id="old-password" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="new-password">Nueva Contraseña:</label>
+                        <input type="password" id="new-password" required>
+                    </div>
+                    <button type="submit" class="hero-btn green-btn">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="course pending-posts">
+        <h1>Mis Publicaciones</h1>
+        <p>Visualiza el rendimiento de tu contenido y la interacción de otros usuarios.</p>
+        <div class="pending-table">
+            <div class="pending-header-row">
+                <span class="header-cell">Título</span>
+                <span class="header-cell">Interacciones</span>
+                <span class="header-cell">Vistas</span>
+                <span class="header-cell">Likes</span>
+                <span class="header-cell actions-cell">Ver Detalle</span>
+            </div>
+
+            <div class="pending-post-row">
+                <span class="post-cell">Messi en el Mundial 2022</span>
+                <span class="post-cell">34 comentarios</span>
+                <span class="post-cell">1.5K</span>
+                <span class="post-cell">890</span>
+                <span class="post-cell actions-cell">
+                    <button class="hero-btn green-btn">Ver</button>
+                </span>
+            </div>
+
+            <div class="pending-post-row">
+                <span class="post-cell">La hazaña de Marruecos</span>
+                <span class="post-cell">12 comentarios</span>
+                <span class="post-cell">850</span>
+                <span class="post-cell">450</span>
+                <span class="post-cell actions-cell">
+                    <button class="hero-btn green-btn">Ver</button>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="footer">
+        <h4>Sobre el equipo</h4>
+
+        <div class="icon">
+            <i class="bi bi-facebook"></i>
+            <i class="bi bi-instagram"></i>
+            <i class="bi bi-twitter"></i>
+            <i class="bi bi-linkedin"></i>
+        </div>
+        <p>PWCI G054</p>
+    </section>
+
+</body>
+
+</html>

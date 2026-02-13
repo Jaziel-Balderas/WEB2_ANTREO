@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            background-image: linear-gradient(rgba(48, 51, 61, 0.7), rgba(48, 51, 61, 0.7)), url('../inicio-registro-imagenes/inicio1.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .login-box {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(15px);
+            padding: 40px;
+        }
+
+        h2 {
+            font-size: 2em;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .input-box {
+            position: relative;
+            width: 310px;
+            margin: 25px 0;
+            border-bottom: 2px solid #fff;
+        }
+
+        .input-box label {
+            position: absolute;
+            top: 50%;
+            left: 5px;
+            transform: translateY(-50%);
+            font-size: 1em;
+            color: #fff;
+            pointer-events: none;
+            transition: 0.3s ease;
+        }
+
+        .input-box input:focus~label,
+        .input-box input:valid~label,
+        .input-box input:not(:placeholder-shown)~label {
+            top: -5px;
+            font-size: 0.8em;
+        }
+
+        .input-box input {
+            width: 100%;
+            height: 50px;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 1em;
+            color: #fff;
+            padding: 0 8px 0 5px;
+        }
+
+        .input-box input::placeholder {
+            color: transparent;
+        }
+
+        .input-box input.error {
+            border-bottom-color: #ff4757;
+        }
+
+        .input-box input.success {
+            border-bottom-color: #2ed573;
+        }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 0.8em;
+            margin-top: 5px;
+            display: none;
+            position: absolute;
+            left: 5px;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        button {
+            width: 100%;
+            height: 40px;
+            background: #fff;
+            border: none;
+            outline: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1em;
+            color: #000;
+            font-weight: 500;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #f1f1f1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .register-link {
+            font-size: .9em;
+            color: #fff;
+            text-align: center;
+            margin: 25px 0 10px;
+        }
+
+        .register-link p a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link p a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-box">
+        <form id="loginForm" action="../php/login.php" method="POST">
+            <h2>Iniciar Sesión</h2>
+
+            <div class="input-box">
+                <input type="text" id="user_input" name="user_input" required>
+                <label for="user_input">Nombre de Usuario o Correo Electrónico</label>
+                <div class="error-message" id="usernameError">Este campo es obligatorio</div>
+            </div>
+
+            <div class="input-box">
+                <input type="password" id="password" name="password" required>
+                <label for="password">Contraseña</label>
+                <div class="error-message" id="passwordError">La contraseña es obligatoria</div>
+            </div>
+
+            <button type="submit" id="loginBtn">Iniciar Sesión</button>
+            <div id="serverMessage" class="error-message" style="position: relative; margin-top: 15px;"></div>
+            <div class="register-link">
+                <p><a href="../html/register.html">¿No tienes cuenta? Regístrate</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const userInput = document.getElementById('user_input');
+        const password = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+
+        const serverMessage = document.getElementById('serverMessage');
+
+        function validateField(input, condition, errorId) {
+            const errorElement = document.getElementById(errorId);
+
+            if (!condition) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                errorElement.classList.add('show');
+                return false;
+            } else {
+                input.classList.remove('error');
+                input.classList.add('success');
+                errorElement.classList.remove('show');
+                return true;
+            }
+        }
+
+        userInput.addEventListener('input', function () {
+            validateField(userInput, userInput.value.trim() !== '', 'usernameError');
+        });
+
+        userInput.addEventListener('blur', function () {
+            validateField(userInput, userInput.value.trim() !== '', 'usernameError');
+        });
+
+        password.addEventListener('input', function () {
+            validateField(password, password.value.length > 0, 'passwordError');
+        });
+
+        password.addEventListener('blur', function () {
+            validateField(password, password.value.length > 0, 'passwordError');
+        });
+
+        form.addEventListener('submit', function (e) {
+
+            const isUserInputValid = validateField(userInput, userInput.value.trim() !== '', 'usernameError');
+            const isPasswordValid = validateField(password, password.value.length > 0, 'passwordError');
+
+            if (!(isUserInputValid && isPasswordValid)) {
+                e.preventDefault();
+                return;
+            }
+            e.preventDefault();
+
+            serverMessage.classList.remove('show');
+            serverMessage.style.color = 'red';
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Verificando...';
+
+            const formData = new FormData(form);
+
+            fetch('../php/login.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => {
+                    return response.json();
+                })
+                .then(data => {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Iniciar Sesión';
+
+                    if (data.success) {
+                        serverMessage.style.color = '#2ed573';
+                        serverMessage.textContent = data.message + ' Redirigiendo...';
+                        serverMessage.classList.add('show');
+                        setTimeout(() => {
+                            window.location.href = data.redirect_url;
+                        }, 3000);
+
+                    } else {
+                        serverMessage.style.color = '#ff4757';
+                        serverMessage.textContent = data.message;
+                        serverMessage.classList.add('show');
+
+                        userInput.classList.add('error');
+                        password.classList.add('error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error de comunicación con la API:', error);
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Iniciar Sesión';
+                    serverMessage.style.color = '#ff4757';
+                    serverMessage.textContent = 'Error de conexión. Intente más tarde.';
+                    serverMessage.classList.add('show');
+                });
+        });
+    </script>
+</body>
+
+</html>

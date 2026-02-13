@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Mundial de Fútbol</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap">
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+
+<body>
+
+    <section class="sub-header">
+        <div class="admin-header-content">
+            <h1>Panel de Administración</h1>
+            <button class="logout-btn hero-btn green-btn" onclick="window.location.href='index.html'">Cerrar
+                Sesión</button>
+        </div>
+    </section>
+    <section class="course">
+        <h1>Administrar Contenido</h1>
+        <p>Crea nuevas categorías y páginas para los Mundiales de Fútbol.</p>
+        <div class="row admin-row">
+            <div class="course-col expanded">
+                <h3>Crear Nueva Categoría</h3>
+                <p>Define una nueva sección para organizar el contenido.</p>
+                <form id="createCategoryForm" class="form-grid">
+                    <div class="form-row">
+                        <label for="category-name">Nombre de la Categoría:</label>
+                        <input type="text" id="category-name" placeholder="Ej: Historia de los Mundiales" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="category-desc">Descripción:</label>
+                        <textarea id="category-desc" rows="6"
+                            placeholder="Una breve reseña sobre el tema de la categoría."></textarea>
+                    </div>
+                    <button type="submit" class="hero-btn green-btn">Crear Categoría</button>
+                </form>
+            </div>
+
+            <div class="course-col expanded">
+                <h3>Crear Mundial</h3>
+                <p>Añade una página completa para un torneo, con todos los detalles.</p>
+                <form id="createWorldCupForm" class="form-grid">
+                    <div class="form-row">
+                        <label for="worldcup-name">Nombre del Mundial:</label>
+                        <input type="text" id="worldcup-name" placeholder="Ej: Mundial de Qatar 2022" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="worldcup-year">Año:</label>
+                        <input type="number" id="worldcup-year" placeholder="2022" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="worldcup-country">País/Sede:</label>
+                        <input type="text" id="worldcup-country" placeholder="Qatar" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="worldcup-image">Imagen Principal:</label>
+                        <input type="file" id="worldcup-image" accept="image/*" class="file-input" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="logoImage">Logotipo del Mundial:</label>
+                        <input type="file" id="logoImage" accept="image/*" class="file-input" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="worldcup-review">Breve Reseña:</label>
+                        <textarea id="worldcup-review" rows="6" placeholder="Escribe un resumen del torneo."></textarea>
+                    </div>
+                    <button type="submit" class="hero-btn green-btn">Crear Mundial</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="course pending-posts">
+        <h1>Publicaciones Pendientes</h1>
+        <p>Revisa y aprueba las publicaciones de los usuarios para que aparezcan en el sitio.</p>
+        <div class="pending-table">
+            <div class="pending-header-row">
+                <span class="header-cell">Título del Post</span>
+                <span class="header-cell">Autor</span>
+                <span class="header-cell content-cell">Contenido</span>
+                <span class="header-cell actions-cell">Acciones</span>
+            </div>
+
+            <div class="pending-post-row">
+                <span class="post-cell">Messi en el Mundial 2022</span>
+                <span class="post-cell">Juan Pérez</span>
+                <span class="post-cell content-cell">Un breve análisis sobre el desempeño de Messi y el equipo argentino
+                    en la final, destacando la importancia del liderazgo y la estrategia en momentos de alta
+                    presión.</span>
+                <span class="post-cell actions-cell">
+                    <button class="hero-btn green-btn approve-btn">Aprobar</button>
+                    <button class="hero-btn green-btn reject-btn">Rechazar</button>
+                </span>
+            </div>
+
+            <div class="pending-post-row">
+                <span class="post-cell">La hazaña de Marruecos</span>
+                <span class="post-cell">Sofía García</span>
+                <span class="post-cell content-cell">Historia del recorrido de la selección marroquí y el impacto en
+                    África. Exploración de cómo un equipo con una sólida defensa y un espíritu incansable capturó los
+                    corazones de millones.</span>
+                <span class="post-cell actions-cell">
+                    <button class="hero-btn green-btn approve-btn">Aprobar</button>
+                    <button class="hero-btn green-btn reject-btn">Rechazar</button>
+                </span>
+            </div>
+
+            <section class="course user-management">
+                <h1>Administración de Usuarios</h1>
+                <p>Lista completa de usuarios registrados. Modifique el rol o el estado.</p>
+
+                <div class="user-table-container">
+                    <div id="loadingMessage" class="loading">Cargando usuarios...</div>
+                    <table id="userTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Nombre Completo</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>País</th>
+                                <th>Estado</th>
+                                <th class="actions-cell">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                        </tbody>
+                    </table>
+                    <p id="noUsersMessage" style="display: none; text-align: center; margin-top: 20px;">No hay usuarios
+                        registrados.</p>
+                </div>
+            </section>
+
+            <p id="noPostsMessage" style="display: none;">No hay publicaciones pendientes en este momento.</p>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const userTableBody = document.getElementById('userTableBody');
+            const loadingMessage = document.getElementById('loadingMessage');
+            const noUsersMessage = document.getElementById('noUsersMessage');
+
+            const ACTION_URL = '../php/modificar.php';
+
+            function sendAction(formData) {
+                fetch(ACTION_URL, {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.message);
+                        if (data.success) {
+                            fetchUsers();
+                        }
+                    })
+                    .catch(error => {
+                        alert('Error de comunicación con el servidor.');
+                        console.error('Action error:', error);
+                    });
+            }
+
+            function toggleStatus(userId, currentStatus) {
+                const newStatus = currentStatus == 1 ? 0 : 1;
+                const actionText = newStatus == 0 ? 'inactivar' : 'activar';
+
+                if (confirm(`¿Está seguro de ${actionText} al usuario ID ${userId}?`)) {
+                    const formData = new FormData();
+                    formData.append('action', 'update_status');
+                    formData.append('usu_id', userId);
+                    formData.append('status', newStatus);
+                    sendAction(formData);
+                }
+            }
+
+            function saveEdit(row, userId) {
+                const inputs = row.querySelectorAll('input, select');
+                const formData = new FormData();
+                formData.append('action', 'modify_user');
+                formData.append('usu_id', userId);
+
+                inputs.forEach(input => {
+                    if (input.name && ['usu_nameuser', 'usu_country', 'usu_mail', 'usu_rol', 'usu_pass'].includes(input.name)) {
+                        if (input.name === 'usu_pass' && input.value === '********') {
+                            formData.append(input.name, null);
+                        } else {
+                            formData.append(input.name, input.value);
+                        }
+                    }
+                });
+
+                sendAction(formData);
+            }
+
+            function toggleEdit(row, userId) {
+                const cells = row.querySelectorAll('td:not(:last-child)');
+                const editBtn = row.querySelector('.edit-btn');
+                const isInEditMode = editBtn.textContent === 'Guardar';
+
+                if (isInEditMode) {
+                    saveEdit(row, userId);
+                    editBtn.textContent = 'Editar';
+                    editBtn.classList.replace('green-btn', 'hero-btn');
+                    row.classList.remove('editing');
+                } else {
+                    editBtn.textContent = 'Guardar';
+                    editBtn.classList.replace('hero-btn', 'green-btn');
+                    row.classList.add('editing');
+
+                    cells.forEach((cell, index) => {
+                        const originalValue = cell.textContent.trim();
+                        const header = document.getElementById('userTable').querySelector('th:nth-child(' + (index + 1) + ')').textContent.trim();
+
+                        let inputType = 'text';
+                        let fieldName = '';
+                        let isEditable = true;
+
+                        if (header === 'Usuario') { fieldName = 'usu_nameuser'; }
+                        else if (header === 'Email') { fieldName = 'usu_mail'; }
+                        else if (header === 'Rol') { fieldName = 'usu_rol'; inputType = 'select'; }
+                        else if (header === 'País') { fieldName = 'usu_country'; }
+                        else if (header === 'Nombre Completo' || header === 'ID' || header === 'Estado') { isEditable = false; }
+
+                        if (header === 'Acciones') {
+                            let passInput = row.querySelector('.password-input');
+                            if (!passInput) {
+                                passInput = document.createElement('input');
+                                passInput.type = 'password';
+                                passInput.value = '********';
+                                passInput.name = 'usu_pass';
+                                passInput.classList.add('password-input', 'small-input');
+                                passInput.title = 'Deje en ******** para no cambiar la contraseña.';
+                                row.querySelector('.actions-cell').prepend(passInput);
+                            }
+                        }
+
+                        if (isEditable) {
+                            let inputElement;
+                            if (inputType === 'select') {
+                                inputElement = document.createElement('select');
+                                inputElement.name = fieldName;
+                                ['Estándar', 'Administrador'].forEach(role => {
+                                    const option = document.createElement('option');
+                                    option.value = role;
+                                    option.textContent = role;
+                                    if (role === originalValue) option.selected = true;
+                                    inputElement.appendChild(option);
+                                });
+                            } else {
+                                inputElement = document.createElement('input');
+                                inputElement.type = inputType;
+                                inputElement.value = originalValue;
+                                inputElement.name = fieldName;
+                            }
+                            cell.setAttribute('data-original', originalValue);
+                            cell.textContent = '';
+                            cell.appendChild(inputElement);
+                        }
+                    });
+                }
+            }
+
+            function fetchUsers() {
+                loadingMessage.style.display = 'block';
+                userTableBody.innerHTML = '';
+                noUsersMessage.style.display = 'none';
+
+                fetch('../php/consulta.php')
+                    .then(response => {
+                        if (!response.ok) { throw new Error('Error de red. Código: ' + response.status); }
+                        return response.json();
+                    })
+                    .then(data => {
+                        loadingMessage.style.display = 'none';
+
+                        if (data.success && data.data.length > 0) {
+                            data.data.forEach(user => {
+                                const row = userTableBody.insertRow();
+
+                                row.insertCell().textContent = user.usu_id;
+                                row.insertCell().textContent = user.usu_nameuser;
+                                row.insertCell().textContent = user.usu_name;
+                                row.insertCell().textContent = user.usu_mail;
+                                row.insertCell().textContent = user.usu_rol;
+                                row.insertCell().textContent = user.usu_country;
+
+                                const statusCell = row.insertCell();
+                                const isStatusActive = user.usu_status == 1;
+                                const statusText = isStatusActive ? 'Activo' : 'Inactivo';
+                                statusCell.textContent = statusText;
+                                statusCell.classList.add(isStatusActive ? 'status-active' : 'status-inactive');
+
+                                const actionsCell = row.insertCell();
+                                actionsCell.classList.add('actions-cell');
+
+                                // BOTÓN EDITAR (Siempre Verde)
+                                const editBtn = document.createElement('button');
+                                editBtn.className = 'hero-btn green-btn small-btn edit-btn';
+                                editBtn.textContent = 'Editar';
+                                editBtn.onclick = () => toggleEdit(row, user.usu_id);
+
+                                // BOTÓN INACTIVAR / ACTIVAR (Siempre Verde para unificar el diseño)
+                                const statusBtn = document.createElement('button');
+                                statusBtn.className = 'hero-btn green-btn small-btn status-btn'; // ¡MODIFICADO A GREEN-BTN!
+                                statusBtn.textContent = isStatusActive ? 'Inactivar' : 'Activar';
+                                statusBtn.onclick = () => toggleStatus(user.usu_id, user.usu_status);
+
+                                actionsCell.appendChild(editBtn);
+                                actionsCell.appendChild(statusBtn);
+                            });
+                        } else {
+                            noUsersMessage.style.display = 'block';
+                        }
+                    })
+                    .catch(error => {
+                        loadingMessage.textContent = 'Error al cargar los datos. Ver consola.';
+                        console.error('Fetch error:', error);
+                    });
+            }
+
+            fetchUsers();
+        });
+    </script>
+</body>
+
+</html>
