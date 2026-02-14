@@ -181,19 +181,19 @@ input[type="radio"] {
 }
 
 .slide-1 {
-  background-image: url(/images/SLIDE\ 1.jpg);
+  background-image: url(../images/SLIDE\ 1.jpg);
 }
 
 .slide-2 {
-  background-image: url(/images/SLIDE\ 2.jpg);
+  background-image: url(../images/SLIDE\ 2.jpg);
 }
 
 .slide-3 {
-  background-image: url(/images/SLIDE\ 3.jpg);
+  background-image: url(../images/SLIDE\ 3.jpg);
 }
 
 .slide-4 {
-  background-image: url(/images/SLIDE\ 4.jpg);
+  background-image: url(../images/SLIDE\ 4.jpg);
 }
 
 .btn,
