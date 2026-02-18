@@ -169,7 +169,7 @@
 
 <body>
     <div class="login-box">
-        <form id="loginForm" action="../php/login.php" method="POST">
+        <form id="loginForm">
             <h2>Iniciar Sesión</h2>
 
             <div class="input-box">
@@ -187,105 +187,52 @@
             <button type="submit" id="loginBtn">Iniciar Sesión</button>
             <div id="serverMessage" class="error-message" style="position: relative; margin-top: 15px;"></div>
             <div class="register-link">
-                <p><a href="../html/register.html">¿No tienes cuenta? Regístrate</a></p>
+                <p><a href="../Vista/register.html">¿No tienes cuenta? Regístrate</a></p>
             </div>
         </form>
     </div>
 
     <script>
         const form = document.getElementById('loginForm');
-        const userInput = document.getElementById('user_input');
-        const password = document.getElementById('password');
-        const loginBtn = document.getElementById('loginBtn');
-
         const serverMessage = document.getElementById('serverMessage');
 
-        function validateField(input, condition, errorId) {
-            const errorElement = document.getElementById(errorId);
-
-            if (!condition) {
-                input.classList.add('error');
-                input.classList.remove('success');
-                errorElement.classList.add('show');
-                return false;
-            } else {
-                input.classList.remove('error');
-                input.classList.add('success');
-                errorElement.classList.remove('show');
-                return true;
-            }
-        }
-
-        userInput.addEventListener('input', function () {
-            validateField(userInput, userInput.value.trim() !== '', 'usernameError');
-        });
-
-        userInput.addEventListener('blur', function () {
-            validateField(userInput, userInput.value.trim() !== '', 'usernameError');
-        });
-
-        password.addEventListener('input', function () {
-            validateField(password, password.value.length > 0, 'passwordError');
-        });
-
-        password.addEventListener('blur', function () {
-            validateField(password, password.value.length > 0, 'passwordError');
-        });
-
         form.addEventListener('submit', function (e) {
-
-            const isUserInputValid = validateField(userInput, userInput.value.trim() !== '', 'usernameError');
-            const isPasswordValid = validateField(password, password.value.length > 0, 'passwordError');
-
-            if (!(isUserInputValid && isPasswordValid)) {
-                e.preventDefault();
-                return;
-            }
             e.preventDefault();
 
-            serverMessage.classList.remove('show');
-            serverMessage.style.color = 'red';
-
+            const loginBtn = document.getElementById('loginBtn');
             loginBtn.disabled = true;
             loginBtn.textContent = 'Verificando...';
+            serverMessage.classList.remove('show');
 
             const formData = new FormData(form);
 
-            fetch('../php/login.php', {
+            fetch('../Controlador/LoginController.php', {
                 method: 'POST',
                 body: formData
             })
-                .then(response => {
-                    return response.json();
-                })
+                .then(res => res.json())
                 .then(data => {
                     loginBtn.disabled = false;
                     loginBtn.textContent = 'Iniciar Sesión';
 
                     if (data.success) {
                         serverMessage.style.color = '#2ed573';
-                        serverMessage.textContent = data.message + ' Redirigiendo...';
+                        serverMessage.textContent = data.message;
                         serverMessage.classList.add('show');
+
                         setTimeout(() => {
                             window.location.href = data.redirect_url;
-                        }, 3000);
-
+                        }, 1500);
                     } else {
                         serverMessage.style.color = '#ff4757';
                         serverMessage.textContent = data.message;
                         serverMessage.classList.add('show');
-
-                        userInput.classList.add('error');
-                        password.classList.add('error');
                     }
                 })
-                .catch(error => {
-                    console.error('Error de comunicación con la API:', error);
+                .catch(err => {
                     loginBtn.disabled = false;
                     loginBtn.textContent = 'Iniciar Sesión';
-                    serverMessage.style.color = '#ff4757';
-                    serverMessage.textContent = 'Error de conexión. Intente más tarde.';
-                    serverMessage.classList.add('show');
+                    console.error('Error:', err);
                 });
         });
     </script>
