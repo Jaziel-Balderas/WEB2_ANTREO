@@ -356,7 +356,7 @@
                 <label for="birthdate">Fecha de Nacimiento</label>
                 <div class="error-message" id="birthdateError">La fecha de nacimiento es obligatoria</div>
             </div>
-            
+
             <div class="input-box">
                 <input type="text" id="country" name="country" required>
                 <label for="country">País de Residencia</label>
@@ -499,54 +499,55 @@
                 successMessage.textContent = 'Datos validados. Enviando al servidor...';
                 successMessage.classList.add('show');
 
-                const formData = new FormData(form);
+                const sendData = (photoBase64 = null) => {
+                    const data = {
+                        fullname: fullname.value,
+                        username: username.value,
+                        email: email.value,
+                        password: password.value,
+                        gen: gender.value,
+                        birthdate: birthdate.value,
+                        country: country.value,
+                        nationality: nationality.value,
+                        photo: photoBase64
+                    };
 
-                fetch('../php/registro.php', {
-                    method: 'POST',
-                    body: formData
-                })
-                    .then(response => {
-                        const contentType = response.headers.get("content-type");
-                        if (contentType && contentType.indexOf("application/json") !== -1) {
-                            return response.json();
-                        } else {
-                            throw new Error("Respuesta no es JSON. Código: " + response.status);
-                        }
+                    fetch('../Controlador/RegisterController.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
                     })
-                    .then(data => {
-                        registerBtn.disabled = false;
-                        registerBtn.textContent = 'Crear Cuenta';
-                        successMessage.classList.remove('show');
+                        .then(res => res.json())
+                        .then(data => {
+                            registerBtn.disabled = false;
+                            registerBtn.textContent = 'Crear Cuenta';
 
+                            if (data.success) {
+                                successMessage.textContent = data.message + ' Redirigiendo...';
+                                successMessage.classList.add('show');
 
-                        if (data.success) {
-
-                            successMessage.textContent = data.message + ' Redirigiendo...';
-                            successMessage.classList.add('show');
-
-                            setTimeout(() => {
-                                window.location.href = data.redirect_url;
-                            }, 2000);
-
-                        } else {
-                            alert('Error de registro: ' + data.message);
-
-                            if (data.message.includes('usuario')) {
-                                validateField(username, false, 'usernameError', data.message);
-                                username.focus();
-                            } else if (data.message.includes('correo')) {
-                                validateField(email, false, 'emailError', data.message);
-                                email.focus();
+                                setTimeout(() => {
+                                    window.location.href = data.redirect_url;
+                                }, 2000);
+                            } else {
+                                successMessage.classList.remove('show');
+                                alert(data.message);
                             }
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error al conectar con la API:', error);
-                        registerBtn.disabled = false;
-                        registerBtn.textContent = 'Crear Cuenta';
-                        successMessage.textContent = 'Error de conexión con el servidor. Intente más tarde.';
-                        successMessage.classList.add('show');
-                    });
+                        })
+                        .catch(() => {
+                            registerBtn.disabled = false;
+                            registerBtn.textContent = 'Crear Cuenta';
+                            successMessage.textContent = 'Error de conexión con el servidor';
+                        });
+                };
+
+                if (photo.files.length) {
+                    const reader = new FileReader();
+                    reader.onload = () => sendData(reader.result);
+                    reader.readAsDataURL(photo.files[0]);
+                } else {
+                    sendData(); 
+                }
 
             } else {
                 registerBtn.disabled = false;

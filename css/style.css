@@ -56,7 +56,7 @@ nav img {
   content: '';
   width: 100%;
   height: 2px;
-  background: #2bff00;
+  background: #1cb2ee;
   display: block;
   margin: auto;
 }
@@ -331,7 +331,7 @@ input[type="radio"]:checked+label.btn::after {
 .slide-text h2 {
   font-size: 50px;
   margin-bottom: 10px;
-  color: #2bff00;
+  color: #00b7ff;
 }
 
 .slide-text p {
@@ -387,19 +387,20 @@ input[type="radio"]:checked+label.btn::after {
 .btn-comprar {
   display: inline-block;
   text-decoration: none;
-  color: #000;
-  border: 1px solid #558f4a;
+  color: #ffffff;
+  border: 1px solid #1100ff;
   padding: 10px 20px;
   font-size: 15px;
-  background: transparent;
+  background: rgb(0, 102, 255);
   position: relative;
   cursor: pointer;
   margin-top: 15px;
   transition: 0.5s;
+  border-radius: 2vh;
 }
 
 .btn-comprar:hover {
-  background: #558f4a;
+  background: #170179;
   color: #fff;
 }
 
@@ -453,7 +454,7 @@ input[type="radio"]:checked+label.btn::after {
 .ParteCuatro {
   text-align: center;
   padding: 50px 20px;
-  background: linear-gradient(90deg, #005a0f, #00fc15);
+  background: linear-gradient(180deg, #0b138a, #00b4e0);
   color: #fff;
 }
 
@@ -919,7 +920,7 @@ input[type="radio"]:checked+label.btn::after {
 
 .contact-col div .bi {
   font-size: 28px;
-  color: #00810b;
+  color: #001881;
   margin: 10px;
   margin-right: 30px;
 }
@@ -957,7 +958,7 @@ input[type="radio"]:checked+label.btn::after {
 }
 
 .btnContact {
-  background-color: #00810b;
+  background-color: #3c06ff;
   color: white;
   font-size: 2.5vh;
   padding: 1vh;
@@ -966,8 +967,8 @@ input[type="radio"]:checked+label.btn::after {
 }
 
 .btnContact:hover {
-  background-color: #00ff15;
-  color: rgb(0, 0, 0);
+  background-color: #120338;
+  color: rgb(255, 255, 255);
   cursor: pointer;
   transform: scale(1.2);
 }

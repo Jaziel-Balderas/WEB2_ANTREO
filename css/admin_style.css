@@ -16,7 +16,7 @@ body {
     display: flex;
     justify-content: space-between;
     padding: 15px 5%;
-    background: #000;
+    background: #1a0272;
     align-items: center;
     position: sticky;
     top: 0;
@@ -39,7 +39,7 @@ body {
 .tab-btn {
     background: transparent;
     border: 1px solid #fff;
-    color: #fff;
+    color: #ffffff;
     padding: 8px 18px;
     cursor: pointer;
     font-family: 'Oswald';
@@ -56,10 +56,10 @@ body {
 }
 
 .logout-link {
-    color: #ff4444;
+    color: #ffffff;
     text-decoration: none;
     font-size: 0.9rem;
-    background-color: #fff;
+    background-color: #001aff;
     border-radius: 2rem;
     padding: 8px 20px;
     text-align: center;
@@ -68,8 +68,8 @@ body {
 }
 
 .logout-link:hover {
-    background-color: #ff4444;
-    color: white;
+    background-color: #b5e4ff;
+    color: rgb(0, 0, 0);
     transform: scale(1.1);
 }
 
@@ -165,7 +165,7 @@ textarea {
 }
 
 .placeholder-text {
-    color: #000;
+    color: #000000;
     font-size: 1.2rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -192,8 +192,8 @@ textarea {
 
 .btn-black {
     width: 100%;
-    background: #000;
-    color: #fff;
+    background: #1755ff;
+    color: #ffffff;
     border: 2px solid #000;
     padding: 15px;
     margin-top: 30px;
@@ -206,8 +206,8 @@ textarea {
 }
 
 .btn-black:hover {
-    background: #fff;
-    color: #000;
+    background: #200680;
+    color: #ffffff;
 }
 
 .admin-table {
@@ -227,8 +227,8 @@ textarea {
 }
 
 .admin-table th {
-    background: #000;
-    color: #fff;
+    background: #132d81;
+    color: #ffffff;
     text-transform: uppercase;
     font-size: 0.9rem;
 }
