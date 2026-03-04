@@ -368,6 +368,11 @@
                 <label for="nationality">Nacionalidad</label>
                 <div class="error-message" id="nationalityError">La nacionalidad es obligatoria</div>
             </div>
+            <div class="input-box">
+                <input type="text" id="shipping_address" name="shipping_address" required>
+                <label for="shipping_address">Dirección de Envío</label>
+                <div class="error-message" id="addressError">La dirección es necesaria para tus pedidos</div>
+            </div>
             <button type="submit" id="registerBtn">Crear Cuenta</button>
 
             <div class="success-message" id="successMessage">
@@ -391,6 +396,7 @@
         const photo = document.getElementById('photo');
         const country = document.getElementById('country');
         const nationality = document.getElementById('nationality');
+        const shippingAddress = document.getElementById('shipping_address');
         const registerBtn = document.getElementById('registerBtn');
         const successMessage = document.getElementById('successMessage');
         const photoPlaceholder = document.getElementById('photoPlaceholder');
@@ -447,7 +453,9 @@
         gender.addEventListener('change', () => validateField(gender, gender.value.trim() !== '' && gender.value.trim() !== 'Selecciona un género', 'genError', 'Debes seleccionar un género'));
         country.addEventListener('input', () => validateField(country, country.value.trim() !== '', 'countryError', 'El país es obligatorio')); // NUEVA
         nationality.addEventListener('input', () => validateField(nationality, nationality.value.trim() !== '', 'nationalityError', 'La nacionalidad es obligatoria')); // NUEVA
-
+        shippingAddress.addEventListener('input', () =>
+            validateField(shippingAddress, shippingAddress.value.trim() !== '', 'addressError', 'La dirección es necesaria para tus pedidos')
+        );
 
         birthdate.addEventListener('change', function () {
             const isValid = birthdate.value !== '' && isValidAge(birthdate.value);
@@ -485,14 +493,13 @@
             const isBirthdateValid = validateField(birthdate, birthdate.value !== '' && isValidAge(birthdate.value), 'birthdateError', birthdate.value === '' ? 'La fecha de nacimiento es obligatoria' : 'Debes ser mayor de 13 años');
             const isCountryValid = validateField(country, country.value.trim() !== '', 'countryError', 'El país es obligatorio'); // NUEVA VALIDACIÓN
             const isNationalityValid = validateField(nationality, nationality.value.trim() !== '', 'nationalityError', 'La nacionalidad es obligatoria'); // NUEVA VALIDACIÓN
-
+            const isAddressValid = validateField(shippingAddress, shippingAddress.value.trim() !== '', 'addressError', 'La dirección es necesaria para tus pedidos');
             if (!isPasswordValid) {
                 passwordError.textContent = "Debe tener 8 o más caracteres, Mayúscula, Minúscula, Número y Símbolo.";
                 validateField(password, false, 'passwordError', passwordError.textContent);
             }
 
-            const isAllValid = isFullnameValid && isUsernameValid && isEmailValid && isPasswordValid && isBirthdateValid && isGenderValid && isCountryValid && isNationalityValid;
-
+            const isAllValid = isFullnameValid && isUsernameValid && isEmailValid && isPasswordValid && isBirthdateValid && isGenderValid && isCountryValid && isNationalityValid && isAddressValid;
             if (isAllValid) {
                 registerBtn.disabled = true;
                 registerBtn.textContent = 'Enviando...';
@@ -509,7 +516,8 @@
                         birthdate: birthdate.value,
                         country: country.value,
                         nationality: nationality.value,
-                        photo: photoBase64
+                        photo: photoBase64,
+                        shipping_address: shippingAddress.value
                     };
 
                     fetch('../Controlador/RegisterController.php', {
@@ -527,10 +535,15 @@
                                 successMessage.classList.add('show');
 
                                 setTimeout(() => {
-                                    window.location.href = data.redirect_url;
+                                    // Usamos redirect_url que es lo que mandamos desde PHP
+                                    if (data.redirect_url) {
+                                        window.location.href = data.redirect_url;
+                                    } else {
+                                        console.error("Error: La respuesta del servidor no incluyó redirect_url");
+                                        window.location.href = '../Vista/sign-In.html';
+                                    }
                                 }, 2000);
                             } else {
-                                successMessage.classList.remove('show');
                                 alert(data.message);
                             }
                         })
@@ -546,7 +559,7 @@
                     reader.onload = () => sendData(reader.result);
                     reader.readAsDataURL(photo.files[0]);
                 } else {
-                    sendData(); 
+                    sendData();
                 }
 
             } else {

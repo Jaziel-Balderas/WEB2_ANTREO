@@ -191,7 +191,6 @@
             </div>
         </form>
     </div>
-
     <script>
         const form = document.getElementById('loginForm');
         const serverMessage = document.getElementById('serverMessage');
@@ -204,13 +203,28 @@
             loginBtn.textContent = 'Verificando...';
             serverMessage.classList.remove('show');
 
-            const formData = new FormData(form);
+            // EXTRAEMOS LOS DATOS Y LOS CONVERTIMOS A JSON
+            const loginData = {
+                user_input: document.getElementById('user_input').value,
+                password: document.getElementById('password').value
+            };
 
             fetch('../Controlador/LoginController.php', {
                 method: 'POST',
-                body: formData
+                headers: {
+                    'Content-Type': 'application/json' 
+                },
+                body: JSON.stringify(loginData) 
             })
-                .then(res => res.json())
+                .then(async res => {
+                    const text = await res.text();
+                    try {
+                        return JSON.parse(text);
+                    } catch (err) {
+                        console.error("Respuesta no JSON:", text);
+                        throw new Error("Error en el servidor");
+                    }
+                })
                 .then(data => {
                     loginBtn.disabled = false;
                     loginBtn.textContent = 'Iniciar Sesión';
@@ -233,6 +247,8 @@
                     loginBtn.disabled = false;
                     loginBtn.textContent = 'Iniciar Sesión';
                     console.error('Error:', err);
+                    serverMessage.textContent = "Error de conexión con el servidor.";
+                    serverMessage.classList.add('show');
                 });
         });
     </script>

@@ -3,71 +3,58 @@ require_once '../Config/DataBase.php';
 
 class UserModel
 {
-    private $table = 'users';
+    protected $db;
 
-    public $username;
-    public $fullname;
-    public $birthdate;
-    public $gender;
-    public $country;
-    public $nationality;
-    public $email;
-    public $password;
-    public $photo;
-
-    public function findByCredentials($input)
+    public function __construct()
     {
-        $db = db(); // Tu función de database.php
-        try {
-            // Seleccionamos los campos necesarios para la sesión y validación
-            $sql = "SELECT usu_id, usu_nameuser, usu_pass 
-                    FROM {$this->table} 
-                    WHERE usu_nameuser = ? OR usu_mail = ? 
-                    LIMIT 1";
-
-            $stmt = $db->prepare($sql);
-            $stmt->execute([$input, $input]);
-
-            return $stmt->fetch(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            return false;
-        }
+        $this->db = db()->users;
     }
-    public function save()
+
+    public function save($data)
     {
-        $db = db();
-
         try {
-            $sql = "CALL sp_registrar_usuario(?, ?, ?, ?, ?, ?, ?, ?, ?, @p_mensaje)";
-            $stmt = $db->prepare($sql);
+            $usersdata = [
+                "usu_nameuser" => $data['username'] ?? '',
+                "usu_name" => $data['fullname'] ?? '',
+                "usu_birth" => $data['birthdate'] ?? '',
+                "usu_gen" => $data['gen'] ?? '',
+                "usu_country" => $data['country'] ?? '',
+                "usu_nationality" => $data['nationality'] ?? '',
+                "usu_mail" => $data['email'] ?? '',
+                "usu_pass" => $data['password'],
+                "usu_photo" => $data['photo'] ?? null,
+                "direccion_envio" => $data['shipping_address'] ?? ''
+            ];
 
-            $stmt->execute([
-                $this->username,
-                $this->fullname,
-                $this->birthdate,
-                $this->gender,
-                $this->country,
-                $this->nationality,
-                $this->email,
-                $this->password,
-                $this->photo
+            $uservalidacion = $this->db->findOne([
+                '$or' => [
+                    ['usu_nameuser' => $usersdata['usu_nameuser']],
+                    ['usu_mail' => $usersdata['usu_mail']]
+                ]
             ]);
 
-            $stmt->closeCursor();
+            if ($uservalidacion) {
+                return ['success' => false, 'message' => 'Usuario o Email ya registrado'];
+            }
 
-            $result = $db->query("SELECT @p_mensaje AS mensaje")->fetch();
-            $mensaje = $result['mensaje'];
+            $this->db->insertOne($usersdata);
+            return ['success' => true, 'message' => 'Registro exitoso'];
 
-            return [
-                'success' => (strpos($mensaje, 'ERROR') === false),
-                'message' => $mensaje
-            ];
-
-        } catch (PDOException $e) {
-            return [
-                'success' => false,
-                'message' => 'Error de base de datos: ' . $e->getMessage()
-            ];
+        } catch (Exception $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+    public function usersearch($input)
+    {
+        try {
+            return $this->db->findOne([
+                '$or' => [
+                    ['usu_nameuser' => $input],
+                    ['usu_mail' => $input]
+                ]
+            ]);
+        } catch (Exception $e) {
+            return null;
         }
     }
 }
