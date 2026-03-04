@@ -8,7 +8,7 @@ function db()
         return $db;
 
     try {
-        $uri = "mongodb+srv://usuario:password@cluster.mongodb.net/";
+        $uri = "mongodb+srv://Jaziel070502:cinthia191225@webantreoii.gyazeux.mongodb.net/?retryWrites=true&w=majority";
         $client = new MongoDB\Client($uri);
 
         $db = $client->WEBII_ANTREO;
