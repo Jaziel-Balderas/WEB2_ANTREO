@@ -13,6 +13,7 @@ class LoginController
 
     public function handleLogin()
     {
+
         header('Content-Type: application/json');
 
         $raw = file_get_contents("php://input");
@@ -46,17 +47,19 @@ class LoginController
                 $redirect_url = '../Vista/index.html';
                 $_SESSION['user_role'] = 'user';
             }
-
             echo json_encode([
                 'success' => true,
                 'message' => '¡Bienvenido a LA CASACA!',
-                'redirect_url' => $redirect_url 
+                'redirect_url' => $redirect_url
+
             ]);
+
         } else {
             echo json_encode(['success' => false, 'message' => 'Usuario o contraseña incorrectos']);
+
         }
     }
 }
-
 $controller = new LoginController();
+
 $controller->handleLogin();
