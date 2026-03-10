@@ -5,7 +5,7 @@
      font-family: 'Poppins', sans-serif;
  }
 
- body {
+.register-page {
      display: flex;
      justify-content: center;
      align-items: center;

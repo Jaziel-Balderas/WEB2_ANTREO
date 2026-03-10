@@ -181,19 +181,19 @@ input[type="radio"] {
 }
 
 .slide-1 {
-  background-image: url(../images/SLIDE\ 1.jpg);
+  background-image: url(./images/SLIDE\ 1.jpg);
 }
 
 .slide-2 {
-  background-image: url(../images/SLIDE\ 2.jpg);
+  background-image: url(./images/SLIDE\ 2.jpg);
 }
 
 .slide-3 {
-  background-image: url(../images/SLIDE\ 3.jpg);
+  background-image: url(./images/SLIDE\ 3.jpg);
 }
 
 .slide-4 {
-  background-image: url(../images/SLIDE\ 4.jpg);
+  background-image: url(./images/SLIDE\ 4.jpg);
 }
 
 .btn,
@@ -611,7 +611,7 @@ input[type="radio"]:checked+label.btn::after {
 .sub-header {
   height: 50vh;
   width: 100%;
-  background-image: linear-gradient(rgba(4, 9, 30, 0.7)), url(../images/soccerAboutUs.jpg);
+  background-image: linear-gradient(rgba(4, 9, 30, 0.7)), url(./images/soccerAboutUs.jpg);
   background-position: center;
   background-size: cover;
   text-align: center;
@@ -664,7 +664,7 @@ input[type="radio"]:checked+label.btn::after {
 .Profile-header {
   height: 40vh;
   width: 100%;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 31, 63, 0.8)), url(../images/champions.jpg);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 31, 63, 0.8)), url(./images/champions.jpg);
   background-position: center;
   background-size: cover;
   text-align: center;
@@ -884,7 +884,7 @@ input[type="radio"]:checked+label.btn::after {
 .subContact-header {
   height: 50vh;
   width: 100%;
-  background-image: linear-gradient(rgba(4, 9, 30, 0.7)), url(../images/blogPrueba.jpg);
+  background-image: linear-gradient(rgba(4, 9, 30, 0.7)), url(./images/blogPrueba.jpg);
   background-position: center;
   background-size: cover;
   text-align: center;

@@ -7,7 +7,7 @@
 .header {
     min-height: 30vh;
     width: 100%;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.37)), url(../images/bucart.jpg);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.37)), url(./images/bucart.jpg);
     background-position: center;
     background-size: cover;
     position: relative;
