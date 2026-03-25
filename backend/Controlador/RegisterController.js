@@ -3,12 +3,15 @@ const UserModel = require('../Modelo/UserModel');
 
 const registerUser = async (req, res, db) => {
     try {
-        const data = req.body; // Node ya trae el JSON decodificado
+        const data = req.body;
+
+        if (!data.usu_nameuser || !data.usu_mail || !data.usu_pass) {
+            return res.status(400).json({ success: false, message: 'Nombre de usuario, correo y contraseña son requeridos' });
+        }
+
         const userModel = new UserModel(db);
 
-        // 1. Verificar si existe
         const exists = await userModel.userSearch(data.usu_mail, data.usu_nameuser);
-
         if (exists) {
             if (exists.usu_nameuser === data.usu_nameuser) {
                 return res.json({ success: false, message: 'El nombre de usuario ya está en uso' });
@@ -18,24 +21,27 @@ const registerUser = async (req, res, db) => {
             }
         }
 
-        // 2. Encriptar contraseña (BCRYPT)
-        const saltRounds = 10;
-        data.usu_pass = await bcrypt.hash(data.usu_pass, saltRounds);
+        // 2. Foto de perfil (opcional) llega como Base64 en JSON
+        if (data.usu_photo && !data.usu_photo.startsWith('data:image/')) {
+            return res.status(400).json({ success: false, message: 'Formato de imagen inválido' });
+        }
 
-        // 3. Guardar
+        // 3. Encriptar contraseña
+        data.usu_pass = await bcrypt.hash(data.usu_pass, 10);
+
+        // 4. Rol por defecto
+        data.role = 'user';
+
+        // 4. Guardar
         const result = await userModel.save(data);
 
         if (result.insertedId) {
-            res.json({
-                success: true,
-                message: 'Registro exitoso',
-                redirect_url: 'sign-In.html'
-            });
-        } else {
-            res.json({ success: false, message: 'Error al guardar en la base de datos' });
+            return res.json({ success: true, message: 'Registro exitoso' });
         }
+        return res.json({ success: false, message: 'No se pudo guardar el usuario' });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        console.error('Error en registro:', error.message);
+        res.status(500).json({ success: false, message: 'Error interno del servidor' });
     }
 };
 

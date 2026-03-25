@@ -1,17 +1,34 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import '../css/style.css'; // Asegúrate de que la ruta a tu CSS sea correcta
+import { Link, useNavigate } from 'react-router-dom';
+import '../css/homeStyle.css';
 
 function Home() {
     // Estado para controlar el menú lateral en móviles
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const navigate = useNavigate();
 
     const showMenu = () => setIsMenuOpen(true);
     const hideMenu = () => setIsMenuOpen(false);
+    const isLoggedIn = () => !!localStorage.getItem('authUser');
+
+    const handleBuyClick = (e) => {
+        if (!isLoggedIn()) {
+            e.preventDefault();
+            alert('Debes iniciar sesion antes de comprar.');
+            navigate('/login');
+        }
+    };
+
+    const handleCartAccess = (e) => {
+        if (!isLoggedIn()) {
+            e.preventDefault();
+            alert('Debes iniciar sesion para acceder al carrito.');
+            navigate('/login');
+        }
+    };
 
     return (
         <div className="home-container">
-            {/* --- HEADER --- */}
             <section className="header">
                 <nav>
                     <div className="nav-link" id="navLink" style={{ right: isMenuOpen ? '0' : '-200px' }}>
@@ -33,12 +50,12 @@ function Home() {
                                 </Link>
                             </li>
                             <li id="loginItem">
-                                <Link to="/login">
+                                <Link to={isLoggedIn() ? "/profile" : "/login"}>
                                     <i className="fa-solid fa-user"></i>
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/cart">
+                                <Link to="/cart" onClick={handleCartAccess}>
                                     <i className="fa-solid fa-cart-shopping"></i>
                                 </Link>
                             </li>
@@ -107,7 +124,7 @@ function Home() {
                         <div className="info-oferta">
                             <h3>Jersey Barcelona Local 24/25</h3>
                             <p><span className="precio-antes">$999</span> <b>$699</b></p>
-                            <Link to="/store" className="btn-comprar">COMPRAR</Link>
+                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>COMPRAR</Link>
                         </div>
                     </div>
                     <div className="oferta-col">
@@ -115,15 +132,15 @@ function Home() {
                         <div className="info-oferta">
                             <h3>Tenis Pro Speed</h3>
                             <p><span className="precio-antes">$1,200</span> <b>$850</b></p>
-                            <Link to="/store" className="btn-comprar">COMPRAR</Link>
+                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>COMPRAR</Link>
                         </div>
                     </div>
                     <div className="oferta-col">
-                        <img src="/images/Dean.JPG" alt="Oferta 3" />
+                        <img src="/images/brasilbalon.jpg" alt="Oferta 3" />
                         <div className="info-oferta">
                             <h3>Balón Oficial</h3>
                             <p><span className="precio-antes">$500</span> <b>$350</b></p>
-                            <Link to="/store" className="btn-comprar">COMPRAR</Link>
+                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>COMPRAR</Link>
                         </div>
                     </div>
                 </div>

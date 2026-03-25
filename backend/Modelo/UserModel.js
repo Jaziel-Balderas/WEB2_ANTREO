@@ -3,6 +3,10 @@ class UserModel {
         this.collection = db.collection('users');
     }
 
+    async userInfo(username) {
+        return await this.collection.findOne({ usu_nameuser: username });
+    }
+    
     async userSearch(email, username) {
         return await this.collection.findOne({
             $or: [

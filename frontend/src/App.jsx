@@ -1,19 +1,30 @@
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import Home from './components/Home'; 
-import Login from './components/Login';    // Tu sign-In.html convertido
-import Register from './components/Register'; // Tu register.html convertido
+import Login from './components/Login';
+import Register from './components/Register';
+import Store from './components/Store';
+import Contact from './components/Contact';
+import Cart from './components/Cart';
+import Profile from './components/Profile';
+import Admin from './components/Admin';
+
+function ProtectedCartRoute() {
+  const authUser = localStorage.getItem('authUser');
+  return authUser ? <Cart /> : <Navigate to="/login" replace />;
+}
 
 function App() {
   return (
     <Routes>
-      {/* La ruta "/" ahora es tu página principal (Home) */}
       <Route path="/" element={<Home />} />
-      
-      {/* Creamos rutas específicas para las otras ventanas */}
+
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      
-      {/* Aquí irás agregando Store, Contact, etc. */}
+      <Route path="/store" element={<Store />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/cart" element={<ProtectedCartRoute />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/admin" element={<Admin />} />
     </Routes>
   );
 }

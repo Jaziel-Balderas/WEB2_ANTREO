@@ -13,23 +13,22 @@ const handleLogin = async (req, res, db) => {
         const user = await userModel.userSearch(user_input, user_input);
 
         if (user && await bcrypt.compare(password, user.usu_pass)) {
-            // Aquí puedes manejar sesiones si instalas express-session
-            // Por ahora, simulamos la respuesta de éxito
-
-            let redirect_url = user.usu_nameuser === 'admin123'
-                ? '../Vista/admin.html'
-                : '../Vista/index.html';
-
-            res.json({
+            return res.json({
                 success: true,
                 message: '¡Bienvenido a LA CASACA!',
-                redirect_url: redirect_url
+                user: {
+                    id: user._id,
+                    username: user.usu_nameuser,
+                    email: user.usu_mail,
+                    role: user.role || 'user',
+                    photo: user.usu_photo || null
+                }
             });
-        } else {
-            res.json({ success: false, message: 'Usuario o contraseña incorrectos' });
         }
+
+        return res.json({ success: false, message: 'Usuario o contraseña incorrectos' });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        return res.status(500).json({ success: false, message: 'Error interno del servidor' });
     }
 };
 

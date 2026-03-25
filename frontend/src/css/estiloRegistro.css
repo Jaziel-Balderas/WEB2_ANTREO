@@ -1,23 +1,20 @@
- * {
+ .register-page {
      margin: 0;
      padding: 0;
      box-sizing: border-box;
      font-family: 'Poppins', sans-serif;
- }
-
-.register-page {
      display: flex;
      justify-content: center;
      align-items: center;
      width: 100%;
      min-height: 100vh;
-     background-image: linear-gradient(rgba(48, 51, 61, 0.7), rgba(48, 51, 61, 0.7)), url('../inicio-registro-imagenes/inicio6.png');
+     background-image: linear-gradient(rgba(48, 51, 61, 0.7), rgba(48, 51, 61, 0.7)), url('/inicio-registro-imagenes/inicio6.png');
      background-size: cover;
      background-position: center;
      padding: 20px 0;
  }
 
- .register-box {
+ .register-page .register-box {
      position: relative;
      width: 450px;
      background: transparent;
@@ -32,21 +29,21 @@
      margin: 20px 0;
  }
 
- h2 {
+ .register-page h2 {
      font-size: 2em;
      color: #fff;
      text-align: center;
      margin-bottom: 30px;
  }
 
- .photo-upload {
+ .register-page .photo-upload {
      display: flex;
      flex-direction: column;
      align-items: center;
      margin-bottom: 30px;
  }
 
- .photo-preview {
+ .register-page .photo-preview {
      width: 100px;
      height: 100px;
      border-radius: 50%;
@@ -61,29 +58,29 @@
      transition: all 0.3s ease;
  }
 
- .photo-preview:hover {
+ .register-page .photo-preview:hover {
      border-color: rgba(255, 255, 255, 0.8);
      transform: scale(1.05);
  }
 
- .photo-preview img {
+ .register-page .photo-preview img {
      width: 100%;
      height: 100%;
      object-fit: cover;
      border-radius: 50%;
  }
 
- .photo-placeholder {
+ .register-page .photo-placeholder {
      color: rgba(255, 255, 255, 0.7);
      font-size: 0.8em;
      text-align: center;
  }
 
- .photo-upload input[type="file"] {
+ .register-page .photo-upload input[type="file"] {
      display: none;
  }
 
- .photo-upload label {
+ .register-page .photo-upload label {
      color: #fff;
      font-size: 0.9em;
      cursor: pointer;
@@ -93,12 +90,12 @@
      transition: all 0.3s ease;
  }
 
- .photo-upload label:hover {
+ .register-page .photo-upload label:hover {
      background: rgba(255, 255, 255, 0.1);
      border-color: rgba(255, 255, 255, 0.8);
  }
 
- .input-box {
+ .register-page .input-box {
      position: relative;
      width: 350px;
      margin: 15px 0;
@@ -106,7 +103,20 @@
      padding-bottom: 5px;
  }
 
- .input-box label {
+ .register-page .select-box {
+     padding-top: 22px;
+ }
+
+ .register-page .select-title {
+     position: absolute;
+     top: 0;
+     left: 5px;
+     font-size: 0.8em;
+     color: #fff;
+     letter-spacing: 0.04em;
+ }
+
+ .register-page .input-box label {
      position: absolute;
      top: 80%;
      left: 5px;
@@ -118,14 +128,14 @@
  }
 
 
- .input-box input:focus~label,
- .input-box input:valid~label,
- .input-box input:not(:placeholder-shown)~label {
+ .register-page .input-box input:focus~label,
+ .register-page .input-box input:valid~label,
+ .register-page .input-box input:not(:placeholder-shown)~label {
      top: -5px;
      font-size: 0.8em;
  }
 
- .input-box input {
+ .register-page .input-box input {
      width: 100%;
      height: 50px;
      background: transparent;
@@ -133,10 +143,10 @@
      outline: none;
      font-size: 1em;
      color: #fff;
-     padding: 0 8px 0 5px;
+     padding: 20px 8px 0 5px;
  }
 
- .input-box select {
+ .register-page .input-box select {
      width: 100%;
      height: 50px;
      background: transparent;
@@ -150,49 +160,49 @@
      -webkit-appearance: none;
      -moz-appearance: none;
      appearance: none;
-     transform: translateY(10px);
-     margin-bottom: 5px;
+     transform: none;
+     margin-bottom: 0;
  }
 
- .input-box select option {
+ .register-page .input-box select option {
      background: #ffffff;
      color: #000000;
      padding: 5px;
  }
 
- .input-box #gen~label {
+ .register-page .input-box #gen~label {
      top: -5px;
      font-size: 0.8em;
  }
 
- .input-box #genError {
+ .register-page .input-box #genError {
      top: 60px;
 
  }
 
- .input-box input[type="date"] {
+ .register-page .input-box input[type="date"] {
      color: #fff;
      font-family: 'Poppins', sans-serif;
  }
 
- .input-box input[type="date"]::-webkit-calendar-picker-indicator {
+ .register-page .input-box input[type="date"]::-webkit-calendar-picker-indicator {
      filter: invert(1);
      cursor: pointer;
  }
 
- .input-box input::placeholder {
+ .register-page .input-box input::placeholder {
      color: transparent;
  }
 
- .input-box input.error {
+ .register-page .input-box input.error {
      border-bottom-color: #ff4757;
  }
 
- .input-box input.success {
+ .register-page .input-box input.success {
      border-bottom-color: #2ed573;
  }
 
- .error-message {
+ .register-page .error-message {
      color: #ff4757;
      font-size: 0.8em;
      margin-top: 5px;
@@ -201,7 +211,7 @@
      text-align: left;
  }
 
- .error-message.show {
+ .register-page .error-message.show {
      display: block;
      animation: slideDown 0.3s ease;
  }
@@ -218,7 +228,7 @@
      }
  }
 
- button {
+ .register-page button {
      width: 100%;
      height: 45px;
      background: #fff;
@@ -233,19 +243,19 @@
      transition: all 0.3s ease;
  }
 
- button:hover {
+ .register-page button:hover {
      background: #f1f1f1;
      transform: translateY(-2px);
      box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
  }
 
- button:disabled {
+ .register-page button:disabled {
      opacity: 0.6;
      cursor: not-allowed;
      transform: none;
  }
 
- .success-message {
+ .register-page .success-message {
      background: rgba(46, 213, 115, 0.2);
      color: #2ed573;
      padding: 15px;
@@ -257,35 +267,92 @@
      backdrop-filter: blur(10px);
  }
 
- .success-message.show {
+ .register-page .success-message.show {
      display: block;
      animation: slideDown 0.3s ease;
  }
 
- .login-link {
+ .register-page .login-link {
      font-size: .9em;
      color: #fff;
      text-align: center;
      margin: 25px 0 10px;
  }
 
- .login-link p a {
+ .register-page .login-link p a {
      color: #fff;
      text-decoration: none;
      font-weight: 600;
  }
 
- .login-link p a:hover {
+ .register-page .login-link p a:hover {
      text-decoration: underline;
  }
 
- @media (max-width: 480px) {
-     .register-box {
-         width: 95%;
-         padding: 30px 20px;
+ @media (max-width: 700px) {
+     .register-page {
+         align-items: flex-start;
+         padding: 12px;
      }
 
-     .input-box {
+     .register-page .register-box {
          width: 100%;
+         max-width: 100%;
+         padding: 22px 16px;
+         margin: 0;
+         border-radius: 16px;
+     }
+
+     .register-page h2 {
+         font-size: 2.2rem;
+         margin-bottom: 18px;
+     }
+
+     .register-page .photo-upload {
+         margin-bottom: 18px;
+     }
+
+     .register-page .photo-preview {
+         width: 112px;
+         height: 112px;
+     }
+
+     .register-page .input-box {
+         width: 100%;
+         margin: 12px 0;
+         padding-bottom: 6px;
+     }
+
+     .register-page .select-box {
+         padding-top: 24px;
+     }
+
+     .register-page .photo-placeholder,
+     .register-page .photo-upload label,
+     .register-page .login-link,
+     .register-page .select-title,
+     .register-page .input-box label {
+         font-size: 1.02rem;
+     }
+
+     .register-page .input-box input,
+     .register-page .input-box select {
+         height: 58px;
+         font-size: 1.08rem;
+     }
+
+     .register-page .input-box input {
+         font-size: 1.08rem;
+         padding: 22px 10px 0 6px;
+     }
+
+     .register-page button {
+         height: 54px;
+         font-size: 1.08rem;
+         margin-top: 18px;
+     }
+
+     .register-page .login-link {
+         margin: 16px 0 4px;
      }
  }
