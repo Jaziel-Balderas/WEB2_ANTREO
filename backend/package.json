@@ -1,0 +1,29 @@
+{
+  "name": "web2_antreo",
+  "version": "1.0.0",
+  "description": "Jaziel Alan Balderas Escobedo 1915016\r Sofia Tanahiri Guzman De Leon 2071910\r Gael Mauricio Garza Salaices 1946891\r Valentin Alejandro Almaguer Bustos 2074473",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaziel-Balderas/WEB2_ANTREO.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Jaziel-Balderas/WEB2_ANTREO/issues"
+  },
+  "homepage": "https://github.com/Jaziel-Balderas/WEB2_ANTREO#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "mongodb": "^7.1.0",
+    "multer": "^2.1.1"
+  }
+}
