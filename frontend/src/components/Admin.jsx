@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import { Link } from 'react-router-dom';
 import '../css/admin_style.css';
 
@@ -13,7 +14,75 @@ function Admin() {
   const [activeTab, setActiveTab] = useState('subir');
   const [previewImage, setPreviewImage] = useState('');
   const [reportType, setReportType] = useState('');
+  const [photo, setPhoto] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [message, setMessage] = useState('');
 
+  const [formData, setFormData] = useState({
+    nameproduct: '', category: '', price: '', stock: '',
+    description: '', photo_product: ''
+  });
+
+  const loadProducts = async () => {
+    try {
+      const res = await axios.get('http://localhost:3000/products');
+      if (res.data.success) {
+        setProducts(res.data.products || []);
+      }
+    } catch (err) {
+      console.error('No se pudieron obtener productos:', err.message);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const fileToBase64 = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    let photoBase64 = '';
+    if (photo) {
+      photoBase64 = await fileToBase64(photo);
+    }
+
+    const payload = {
+      nameproduct: formData.nameproduct,
+      category: formData.category,
+      price: formData.price,
+      stock: formData.stock,
+      description: formData.description,
+      photo_product: photoBase64 || null,
+    };
+
+    try {
+      const res = await axios.post('http://localhost:3000/products', payload);
+      if (res.data.success) {
+        setMessage('¡Producto registrado!');
+        setFormData({
+          nameproduct: '', category: '', price: '', stock: '',
+          description: '', photo_product: ''
+        });
+        setPhoto(null);
+        setPreviewImage('');
+        loadProducts();
+      } else {
+        setMessage(res.data.message);
+      }
+    } catch (err) {
+      setMessage(err.response?.data?.message || 'Error al registrar');
+    }
+  };
   const currentStock = useMemo(() => {
     if (activeTab !== 'inventario') {
       return 0;
@@ -24,8 +93,12 @@ function Admin() {
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
     if (!file) {
+      setPhoto(null);
+      setPreviewImage('');
       return;
     }
+
+    setPhoto(file);
 
     const reader = new FileReader();
     reader.onload = () => setPreviewImage(String(reader.result));
@@ -65,31 +138,34 @@ function Admin() {
       <main className="content">
         <div className="admin-wrapper">
           <div className={`tab-content ${activeTab === 'subir' ? 'active' : ''}`}>
-            <form className="admin-grid">
+            <form className="admin-grid" onSubmit={handleSubmit}>
               <div className="column-data">
                 <h1>NUEVO PRODUCTO</h1>
                 <label>NOMBRE DEL JERSEY</label>
-                <input type="text" placeholder="Ej. Argentina Local 2026" />
+                <input type="text" name="nameproduct" placeholder="Ej. Argentina Local 2026" value={formData.nameproduct} onChange={handleChange} />
                 <div className="row">
                   <div>
                     <label>CATEGORIA</label>
-                    <select>
-                      <option>Jerseys</option>
-                      <option>Calzado</option>
-                      <option>Accesorios</option>
+                    <select name="category" value={formData.category} onChange={handleChange}>
+                      <option value="">Selecciona una categoría</option>
+                      <option value="Jerseys">Jerseys</option>
+                      <option value="Calzado">Calzado</option>
+                      <option value="Accesorios">Accesorios</option>
                     </select>
                   </div>
                   <div>
                     <label>PRECIO ($)</label>
-                    <input type="number" placeholder="1299" />
+                    <input type="number" name="price" placeholder="1299" value={formData.price} onChange={handleChange} />
                   </div>
                   <div>
                     <label>STOCK INICIAL</label>
-                    <input type="number" placeholder="Ej. 20" min="0" />
+                    <input type="number" name="stock" placeholder="Ej. 20" min="0" value={formData.stock} onChange={handleChange} />
                   </div>
                 </div>
                 <label>DESCRIPCION</label>
-                <textarea rows="4"></textarea>
+                <textarea name="description" rows="4" value={formData.description} onChange={handleChange}></textarea>
+
+                {message && <p className="file-help">{message}</p>}
 
                 <button type="submit" className="btn-black">
                   SUBIR PRODUCTO
@@ -101,7 +177,7 @@ function Admin() {
                   {!previewImage && <span className="placeholder-text">SIN IMAGEN</span>}
                   {previewImage && <img src={previewImage} alt="Preview" className="preview-img" style={{ display: 'block' }} />}
                 </div>
-                <input type="file" id="fileInput" className="file-input" onChange={handleImageChange} />
+                <input type="file" id="fileInput" className="file-input" accept="image/*" onChange={handleImageChange} />
               </div>
             </form>
             <div className="manage-products-section" style={{ marginTop: '60px' }}>
@@ -118,24 +194,36 @@ function Admin() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>#1</td>
-                    <td>
-                      <img
-                        src="/images/SLIDE 2.jpg"
-                        alt="Jersey Barcelona 2024/25"
-                        style={{ width: '200px', height: '150px', objectFit: 'cover', borderRadius: '15px' }}
-                      />
-                    </td>
-                    <td>Jersey Barcelona 2024/25</td>
-                    <td>Jerseys</td>
-                    <td>$1299</td>
-                    <td>
-                      <button type="button" className="delete-btn" title="Eliminar Producto">
-                        ELIMINAR
-                      </button>
-                    </td>
-                  </tr>
+                  {products.length === 0 && (
+                    <tr>
+                      <td colSpan="6">No hay productos registrados.</td>
+                    </tr>
+                  )}
+
+                  {products.map((product, index) => (
+                    <tr key={product._id || index}>
+                      <td>#{index + 1}</td>
+                      <td>
+                        {product.photo_product ? (
+                          <img
+                            src={product.photo_product}
+                            alt={product.nameproduct}
+                            style={{ width: '200px', height: '150px', objectFit: 'cover', borderRadius: '15px' }}
+                          />
+                        ) : (
+                          <span>Sin foto</span>
+                        )}
+                      </td>
+                      <td>{product.nameproduct}</td>
+                      <td>{product.category}</td>
+                      <td>${Number(product.price).toLocaleString('es-MX')}</td>
+                      <td>
+                        <button type="button" className="delete-btn" title="Eliminar Producto">
+                          ELIMINAR
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

@@ -213,6 +213,145 @@
   font-size: 1.5rem;
 }
 
+.profile-page .activity-card {
+  min-height: 100%;
+}
+
+.profile-page .activity-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.profile-page .activity-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #6d7b8a;
+  margin-bottom: 6px;
+}
+
+.profile-page .activity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 95px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #eaf4ff;
+  color: #0056b3;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.profile-page .activity-stack,
+.profile-page .history-table,
+.profile-page .wishlist-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-page .activity-item,
+.profile-page .history-row,
+.profile-page .wishlist-card {
+  border: 1px solid #dfe8f2;
+  border-radius: 14px;
+  padding: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.profile-page .activity-item-top,
+.profile-page .wishlist-footer,
+.profile-page .history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.profile-page .activity-item h4,
+.profile-page .history-row h4,
+.profile-page .wishlist-card h4 {
+  margin: 4px 0 8px;
+  color: #17324d;
+  font-size: 1.05rem;
+}
+
+.profile-page .activity-item p,
+.profile-page .wishlist-card p {
+  color: #58708a;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.profile-page .item-label,
+.profile-page .wishlist-category {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: #6f89a5;
+  font-weight: 700;
+}
+
+.profile-page .activity-meta,
+.profile-page .history-side {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #4b6075;
+}
+
+.profile-page .status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.profile-page .status-pill.pending {
+  background: #fff3db;
+  color: #9a6700;
+}
+
+.profile-page .status-pill.delivered {
+  background: #def7e6;
+  color: #1c7c3f;
+}
+
+.profile-page .wishlist-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.profile-page .wishlist-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+}
+
+.profile-page .wishlist-footer {
+  margin-top: auto;
+  align-items: flex-end;
+}
+
+.profile-page .wishlist-action {
+  border: none;
+  border-radius: 999px;
+  background: #0056b3;
+  color: #fff;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-page .wishlist-action:hover {
+  background: #0e2742;
+}
+
 .profile-page .profile-form-compact label {
   display: block;
   font-size: 0.75rem;
@@ -289,6 +428,17 @@
   transform: translateX(5px);
 }
 
+.profile-page .shop-btn.active {
+  background: #0056b3;
+  color: #fff;
+  border-color: #0056b3;
+}
+
+.profile-page .shop-btn.active i,
+.profile-page .shop-btn.active .arrow {
+  color: #fff;
+}
+
 .profile-page .shop-btn:hover i,
 .profile-page .shop-btn:hover .arrow {
   color: #fff;
@@ -301,6 +451,7 @@
   padding: 10px;
   border-radius: 6px;
   margin-bottom: 20px;
+  gap: 10px;
 }
 
 .profile-page .footer {
@@ -318,5 +469,29 @@
 @media (max-width: 1100px) {
   .profile-page .profile-layout {
     grid-template-columns: 1fr;
+  }
+
+  .profile-page .history-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-page .history-side,
+  .profile-page .activity-item-top,
+  .profile-page .wishlist-footer,
+  .profile-page .activity-header {
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 700px) {
+  .profile-page .mini-stats {
+    flex-direction: column;
+  }
+
+  .profile-page .profile-form-compact input {
+    width: 100%;
   }
 }

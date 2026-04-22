@@ -1,41 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import '../css/storeStyle.css';
-
-const products = [
-  {
-    id: 1,
-    category: 'jerseys',
-    label: 'Futbol',
-    name: 'Jersey Seleccion Mexico 2024',
-    price: '$1,799',
-    image: '/images/jersey-mexico.jpg',
-    isNew: true,
-  },
-  {
-    id: 2,
-    category: 'calzado',
-    label: 'Running',
-    name: 'Tenis Speed Pro',
-    price: '$2,499',
-    image: '/images/tenis-running.jpg',
-    isNew: false,
-  },
-  {
-    id: 3,
-    category: 'calzado',
-    label: 'Futbol',
-    name: 'Adidas F50 Club FG/MG',
-    price: '$1,510',
-    image: '/images/adidasf50.jpg',
-    isNew: false,
-  },
-];
 
 function Store() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
+  const [products, setProducts] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    axios.get('http://localhost:3000/products')
+      .then((res) => {
+        if (res.data.success) {
+          setProducts(res.data.products || []);
+        }
+      })
+      .catch((err) => console.error('Error al cargar productos:', err.message));
+  }, []);
 
   const showMenu = () => setIsMenuOpen(true);
   const hideMenu = () => setIsMenuOpen(false);
@@ -63,6 +45,7 @@ function Store() {
     activeCategory === 'all'
       ? products
       : products.filter((item) => item.category === activeCategory);
+
 
   return (
     <div className="store-page">
@@ -110,56 +93,43 @@ function Store() {
         <aside className="filters-sidebar">
           <h2>Categorias</h2>
           <ul className="category-list">
-            <li>
-              <a
-                href="#"
-                className={activeCategory === 'all' ? 'active' : ''}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setActiveCategory('all');
-                }}
-              >
-                Todos los Productos
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                className={activeCategory === 'jerseys' ? 'active' : ''}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setActiveCategory('jerseys');
-                }}
-              >
-                Jerseys de Futbol
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                className={activeCategory === 'calzado' ? 'active' : ''}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setActiveCategory('calzado');
-                }}
-              >
-                Tenis y Calzado
-              </a>
-            </li>
+            {[
+              { key: 'all', label: 'Todos los Productos' },
+              { key: 'Jerseys', label: 'Jerseys' },
+              { key: 'Calzado', label: 'Calzado' },
+              { key: 'Accesorios', label: 'Accesorios' },
+            ].map((cat) => (
+              <li key={cat.key}>
+                <a
+                  href="#"
+                  className={activeCategory === cat.key ? 'active' : ''}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActiveCategory(cat.key);
+                  }}
+                >
+                  {cat.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </aside>
 
         <section className="products-grid">
+          {filteredProducts.length === 0 && <p>No hay productos disponibles.</p>}
           {filteredProducts.map((product) => (
-            <div className="product-card" key={product.id}>
+            <div className="product-card" key={product._id}>
               <div className="product-image">
-                <img src={product.image} alt={product.name} />
-                {product.isNew && <span className="badge">Nuevo</span>}
+                {product.photo_product ? (
+                  <img src={product.photo_product} alt={product.nameproduct} />
+                ) : (
+                  <span>Sin imagen</span>
+                )}
               </div>
               <div className="product-info">
-                <span>{product.label}</span>
-                <h4>{product.name}</h4>
-                <p className="price">{product.price}</p>
+                <span>{product.category}</span>
+                <h4>{product.nameproduct}</h4>
+                <p className="price">${Number(product.price).toLocaleString('es-MX')}</p>
                 <button type="button" className="add-btn" onClick={handleBuyClick}>Agregar al carrito</button>
               </div>
             </div>

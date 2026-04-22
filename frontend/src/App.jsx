@@ -13,6 +13,11 @@ function ProtectedCartRoute() {
   return authUser ? <Cart /> : <Navigate to="/login" replace />;
 }
 
+function ProtectedAdminRoute() {
+  const authUser = JSON.parse(localStorage.getItem('authUser'));
+  return authUser?.role === 'admin' ? <Admin /> : <Navigate to="/" replace />;
+}
+
 function App() {
   return (
     <Routes>
@@ -24,7 +29,10 @@ function App() {
       <Route path="/contact" element={<Contact />} />
       <Route path="/cart" element={<ProtectedCartRoute />} />
       <Route path="/profile" element={<Profile />} />
-      <Route path="/admin" element={<Admin />} />
+      <Route path="/profile/pedidos-pendientes" element={<Profile />} />
+      <Route path="/profile/historial-compras" element={<Profile />} />
+      <Route path="/profile/wishlist" element={<Profile />} />
+      <Route path="/admin" element={<ProtectedAdminRoute />} />
     </Routes>
   );
 }
