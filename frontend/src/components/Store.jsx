@@ -23,14 +23,31 @@ function Store() {
   const hideMenu = () => setIsMenuOpen(false);
   const isLoggedIn = () => !!localStorage.getItem('authUser');
 
-  const handleBuyClick = () => {
+  const handleAddToCart = async (product) => {
     if (!isLoggedIn()) {
       alert('Debes iniciar sesion antes de comprar.');
       navigate('/login');
       return;
     }
 
-    alert('Producto agregado al carrito (demo).');
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+
+    try {
+      const res = await axios.post('http://localhost:3000/cart', {
+        username: authUser.username,
+        productId: product._id,
+        nameproduct: product.nameproduct,
+        category: product.category,
+        price: product.price,
+        photo_product: product.photo_product,
+        qty: 1,
+      });
+
+      alert(res.data.message || 'Producto agregado al carrito');
+    } catch (err) {
+      console.error('Error carrito:', err);
+      alert(err.response?.data?.message || 'Error al añadir al carrito');
+    }
   };
 
   const handleCartAccess = (e) => {
@@ -46,6 +63,31 @@ function Store() {
       ? products
       : products.filter((item) => item.category === activeCategory);
 
+  const handleAddToWishlist = async (product) => {
+    if (!isLoggedIn()) {
+      alert('Debes iniciar sesion para guardar favoritos.');
+      navigate('/login');
+      return;
+    }
+
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+
+    try {
+      const res = await axios.post('http://localhost:3000/wishlist', {
+        username: authUser.username,
+        productId: product._id,
+        nameproduct: product.nameproduct,
+        category: product.category,
+        price: product.price,
+        photo_product: product.photo_product,
+      });
+
+      alert(res.data.message || 'Producto guardado en wishlist');
+    } catch (err) {
+      console.error('Error wishlist:', err);
+      alert(err.response?.data?.message || 'Error al guardar en wishlist');
+    }
+  };
 
   return (
     <div className="store-page">
@@ -130,7 +172,17 @@ function Store() {
                 <span>{product.category}</span>
                 <h4>{product.nameproduct}</h4>
                 <p className="price">${Number(product.price).toLocaleString('es-MX')}</p>
-                <button type="button" className="add-btn" onClick={handleBuyClick}>Agregar al carrito</button>
+                <div className="product-actions">
+                  <button type="button" className="add-btn" onClick={() => handleAddToCart(product)}>Agregar al carrito</button>
+                  <button
+                    type="button"
+                    className="wishlist-btn"
+                    title="Agregar a wishlist"
+                    onClick={() => handleAddToWishlist(product)}
+                  >
+                    <i className="bi bi-heart"></i>
+                  </button>
+                </div>
               </div>
             </div>
           ))}

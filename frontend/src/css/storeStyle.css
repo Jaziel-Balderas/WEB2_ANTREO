@@ -258,6 +258,32 @@
     color: #ffffff;
 }
 
+.store-page .product-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.store-page .wishlist-btn {
+    width: 45px;
+    height: 45px;
+    border: 1px solid #124aff;
+    border-radius: 12px;
+    background: #fff;
+    color: #124aff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, color 0.3s;
+}
+
+.store-page .wishlist-btn:hover {
+    background: #124aff;
+    color: #fff;
+}
+
 /* --- RESPONSIVE --- */
 @media (max-width: 900px) {
     .store-page .store-container {

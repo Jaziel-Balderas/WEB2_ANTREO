@@ -1,46 +1,70 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import '../css/cartshopping.css';
-
-const initialItems = [
-  {
-    id: 1,
-    name: 'Jersey Mexico Local 2024',
-    category: 'Jerseys',
-    size: 'L',
-    price: 1299,
-    qty: 1,
-    image: '/images/jersey-mexico.jpg',
-  },
-  {
-    id: 2,
-    name: 'Sport running 3F',
-    category: 'Calzado',
-    size: 'M',
-    price: 899,
-    qty: 1,
-    image: '/images/SLIDE 3.jpg',
-  },
-];
 
 function Cart() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [items, setItems] = useState(initialItems);
+  const [items, setItems] = useState([]);
 
   const showMenu = () => setIsMenuOpen(true);
   const hideMenu = () => setIsMenuOpen(false);
   const isLoggedIn = () => !!localStorage.getItem('authUser');
 
-  const changeQty = (id, delta) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, qty: Math.max(1, item.qty + delta) } : item,
-      ),
-    );
+  const fetchCart = async () => {
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+    if (!authUser) return;
+
+    try {
+      const res = await axios.get(`http://localhost:3000/cart/${encodeURIComponent(authUser.username)}`);
+      if (res.data.success) {
+        setItems(res.data.items || []);
+      }
+    } catch (err) {
+      console.error('Error al cargar carrito:', err);
+    }
   };
 
-  const removeItem = (id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  useEffect(() => {
+    if (!isLoggedIn()) {
+      alert('Debes iniciar sesion para ver el carrito.');
+      window.location.href = '/login';
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchCart();
+  }, []);
+
+  const changeQty = async (productId, delta) => {
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+    const item = items.find((item) => item.productId === productId);
+    if (!item) return;
+
+    const newQty = Math.max(1, item.qty + delta);
+    try {
+      await axios.put(`http://localhost:3000/cart/${encodeURIComponent(authUser.username)}/${encodeURIComponent(productId)}`, {
+        qty: newQty,
+      });
+      setItems((prev) =>
+        prev.map((item) =>
+          item.productId === productId ? { ...item, qty: newQty } : item,
+        ),
+      );
+    } catch (err) {
+      console.error('Error al actualizar cantidad:', err);
+    }
+  };
+
+  const removeItem = async (productId) => {
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+    try {
+      const res = await axios.delete(`http://localhost:3000/cart/${encodeURIComponent(authUser.username)}/${encodeURIComponent(productId)}`);
+      if (res.data.success) {
+        setItems((prev) => prev.filter((item) => item.productId !== productId));
+      }
+    } catch (err) {
+      console.error('Error al eliminar item del carrito:', err);
+    }
   };
 
   const subtotal = useMemo(
@@ -97,26 +121,30 @@ function Cart() {
           {items.length === 0 && <p>No hay productos en el carrito.</p>}
 
           {items.map((item) => (
-            <div className="cart-product" key={item.id}>
-              <img src={item.image} alt={item.name} />
+            <div className="cart-product" key={item.productId}>
+              {item.photo_product ? (
+                <img src={item.photo_product} alt={item.nameproduct} />
+              ) : (
+                <div className="placeholder-image">Sin imagen</div>
+              )}
               <div className="product-details">
-                <h4>{item.name}</h4>
+                <h4>{item.nameproduct}</h4>
                 <p>
-                  Categoria: {item.category} | Talla: {item.size}
+                  Categoria: {item.category}
                 </p>
                 <div className="quantity-controls">
-                  <button type="button" className="qty-btn" onClick={() => changeQty(item.id, -1)}>
+                  <button type="button" className="qty-btn" onClick={() => changeQty(item.productId, -1)}>
                     -
                   </button>
                   <input type="number" value={item.qty} readOnly />
-                  <button type="button" className="qty-btn" onClick={() => changeQty(item.id, 1)}>
+                  <button type="button" className="qty-btn" onClick={() => changeQty(item.productId, 1)}>
                     +
                   </button>
                 </div>
               </div>
               <div className="product-price">
                 <span className="price">${(item.price * item.qty).toLocaleString()}</span>
-                <button type="button" className="remove-btn" onClick={() => removeItem(item.id)}>
+                <button type="button" className="remove-btn" onClick={() => removeItem(item.productId)}>
                   <i className="bi bi-trash"></i>
                 </button>
               </div>

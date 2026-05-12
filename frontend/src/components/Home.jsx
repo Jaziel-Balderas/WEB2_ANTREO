@@ -117,14 +117,14 @@ function Home() {
 
             {/* --- OFERTAS --- */}
             <section className="ofertas">
-                <h1>PRODUCTOS EN OFERTA</h1>
+                <h1>PRODUCTOS</h1>
                 <div className="row-ofertas">
                     <div className="oferta-col">
                         <img src="/images/Barca2425.png" alt="Oferta 1" />
                         <div className="info-oferta">
                             <h3>Jersey Barcelona Local 24/25</h3>
                             <p><span className="precio-antes">$999</span> <b>$699</b></p>
-                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>COMPRAR</Link>
+                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>VER</Link>
                         </div>
                     </div>
                     <div className="oferta-col">
@@ -132,7 +132,7 @@ function Home() {
                         <div className="info-oferta">
                             <h3>Tenis Pro Speed</h3>
                             <p><span className="precio-antes">$1,200</span> <b>$850</b></p>
-                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>COMPRAR</Link>
+                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>VER</Link>
                         </div>
                     </div>
                     <div className="oferta-col">
@@ -140,7 +140,7 @@ function Home() {
                         <div className="info-oferta">
                             <h3>Balón Oficial</h3>
                             <p><span className="precio-antes">$500</span> <b>$350</b></p>
-                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>COMPRAR</Link>
+                            <Link to="/store" className="btn-comprar" onClick={handleBuyClick}>VER</Link>
                         </div>
                     </div>
                 </div>

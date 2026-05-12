@@ -1,28 +1,65 @@
-const express = require('express');
-const cors = require('cors');
-const connectDB = require('./Config/DataBase');
-const { registerUser } = require('./Controlador/RegisterController');
-const { handleLogin } = require('./Controlador/LoginController');
-const { getUser } = require('./Controlador/UserController');
-const { saveProduct, getProducts } = require('./Controlador/ProductosController');
+    const express = require('express');
+    const cors = require('cors');
+    const connectDB = require('./Config/DataBase');
+    const { registerUser } = require('./Controlador/RegisterController');
+    const { handleLogin } = require('./Controlador/LoginController');
+    const { getUser, updateUser, changePassword } = require('./Controlador/UserController');
+    const { saveProduct, getProducts, deleteProduct, updateProductStock } = require('./Controlador/ProductosController');
+    const { addWishlistItem, getWishlist, removeWishlistItem } = require('./Controlador/WishlistController');
+    const { addCartItem, getCart, updateCartItemQty, removeCartItem } = require('./Controlador/CarritoController');
 
-const app = express();
-app.use(cors());
-app.use(express.json({ limit: '8mb' }));
+    const app = express();
+    app.use(cors());
+    app.use(express.json({ limit: '50mb' }));
 
-let db;
-
-connectDB().then(database => {
-    db = database;
-
-    app.post('/registro', (req, res) => registerUser(req, res, db));
-    app.post('/login', (req, res) => handleLogin(req, res, db));
-    app.get('/profile/:username', (req, res) => getUser(req, res, db));
-    app.post('/products', (req, res) => saveProduct(req, res, db));
-    app.get('/products', (req, res) => getProducts(req, res, db));
-    app.listen(3000, () => {
-        console.log("Servidor corriendo en http://localhost:3000");
+    // Manual CORS handling for preflight
+    app.use((req, res, next) => {
+        res.header('Access-Control-Allow-Origin', '*');
+        res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+        if (req.method === 'OPTIONS') {
+            res.sendStatus(200);
+        } else {
+            next();
+        }
     });
-}).catch(err => {
-    console.error("Error al conectar la base de datos:", err);
-});
+
+    // Log all requests
+    app.use((req, res, next) => {
+        console.log(req.method, req.url);
+        next();
+    });
+
+    let db;
+
+    connectDB().then(database => {
+        db = database;
+
+        app.post('/registro', (req, res) => registerUser(req, res, db));
+        app.post('/login', (req, res) => handleLogin(req, res, db));
+        app.get('/profile/:username', (req, res) => getUser(req, res, db));
+        app.post('/products', (req, res) => saveProduct(req, res, db));
+        app.get('/products', (req, res) => getProducts(req, res, db));
+        app.put('/products/:id/stock', (req, res) => updateProductStock(req, res, db));
+        app.post('/wishlist', (req, res) => addWishlistItem(req, res, db));
+        app.get('/wishlist/:username', (req, res) => getWishlist(req, res, db));
+        app.delete('/wishlist/:username/:productId', (req, res) => removeWishlistItem(req, res, db));
+        app.post('/cart', (req, res) => addCartItem(req, res, db));
+        app.get('/cart/:username', (req, res) => getCart(req, res, db));
+        app.put('/cart/:username/:productId', (req, res) => updateCartItemQty(req, res, db));
+        app.delete('/cart/:username/:productId', (req, res) => removeCartItem(req, res, db));
+        app.delete('/products/:id', (req, res) => deleteProduct(req, res, db));
+        app.put('/profile/update/:username', (req, res) => {
+            console.log('PUT request to /profile/update/:username', req.params.username, req.body);
+            updateUser(req, res, db);
+        });
+        app.put('/profile/change-password/:username', (req, res) => {
+            console.log('PUT request to /profile/change-password/:username', req.params.username);
+            changePassword(req, res, db);
+        });
+        app.listen(3000, () => {
+            console.log("Servidor corriendo en http://localhost:3000");
+        });
+    }).catch(err => {
+        console.error("Error al conectar la base de datos:", err);
+    });
