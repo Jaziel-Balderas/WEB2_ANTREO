@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import '../css/admin_style.css';
@@ -17,7 +17,9 @@ function Admin() {
   const [photo, setPhoto] = useState(null);
   const [products, setProducts] = useState([]);
   const [message, setMessage] = useState('');
-
+  const [selectedProductId, setSelectedProductId] = useState('');
+  const [selectedStock, setSelectedStock] = useState(0);
+  const [addStock, setAddStock] = useState('');
   const [formData, setFormData] = useState({
     nameproduct: '', category: '', price: '', stock: '',
     description: '', photo_product: ''
@@ -35,6 +37,7 @@ function Admin() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProducts();
   }, []);
 
@@ -83,12 +86,6 @@ function Admin() {
       setMessage(err.response?.data?.message || 'Error al registrar');
     }
   };
-  const currentStock = useMemo(() => {
-    if (activeTab !== 'inventario') {
-      return 0;
-    }
-    return 25;
-  }, [activeTab]);
 
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
@@ -103,6 +100,75 @@ function Admin() {
     const reader = new FileReader();
     reader.onload = () => setPreviewImage(String(reader.result));
     reader.readAsDataURL(file);
+  };
+
+  const handleDeleteProduct = async (productId) => {
+    if (window.confirm('¿Estás seguro de que deseas eliminar este producto?')) {
+      try {
+        const res = await axios.delete(`http://localhost:3000/products/${productId}`);
+        if (res.data.success) {
+          setMessage('¡Producto eliminado correctamente!');
+          loadProducts();
+          if (selectedProductId === productId) {
+            setSelectedProductId('');
+            setSelectedStock(0);
+            setAddStock('');
+          }
+        } else {
+          setMessage(res.data.message || 'Error al eliminar el producto');
+        }
+      } catch (err) {
+        setMessage(err.response?.data?.message || 'Error al eliminar el producto');
+      }
+    }
+  };
+
+  const handleInventoryChange = (e) => {
+    const value = e.target.value;
+    const product = products.find((prod) => prod._id === value);
+    if (product) {
+      setSelectedProductId(product._id);
+      setSelectedStock(product.stock);
+      setAddStock('');
+    } else {
+      setSelectedProductId('');
+      setSelectedStock(0);
+      setAddStock('');
+    }
+  };
+
+  const handleAddStockChange = (e) => {
+    setAddStock(e.target.value);
+  };
+
+  const handleUpdateInventory = async () => {
+    if (!selectedProductId) {
+      setMessage('Selecciona un producto primero.');
+      return;
+    }
+
+    const quantity = Number(addStock);
+    if (!Number.isInteger(quantity) || quantity === 0) {
+      setMessage('Ingresa una cantidad válida diferente de 0.');
+      return;
+    }
+
+    try {
+      const res = await axios.put(`http://localhost:3000/products/${selectedProductId}/stock`, {
+        addStock: quantity,
+      });
+
+      if (res.data.success) {
+        setMessage(`Inventario actualizado a ${res.data.stock}.`);
+        setSelectedStock(res.data.stock);
+        setAddStock('');
+        loadProducts();
+      } else {
+        setMessage(res.data.message || 'Error al actualizar inventario');
+      }
+    } catch (err) {
+      setMessage(err.response?.data?.message || 'Error al actualizar inventario');
+    }
   };
 
   const handleReportPreview = () => {
@@ -188,6 +254,7 @@ function Admin() {
                     <th>ID</th>
                     <th>Imagen</th>
                     <th>Producto</th>
+                    <th>Stock</th>
                     <th>Categoria</th>
                     <th>Precio</th>
                     <th>Accion</th>
@@ -215,10 +282,11 @@ function Admin() {
                         )}
                       </td>
                       <td>{product.nameproduct}</td>
+                      <td>{product.stock}</td>
                       <td>{product.category}</td>
                       <td>${Number(product.price).toLocaleString('es-MX')}</td>
                       <td>
-                        <button type="button" className="delete-btn" title="Eliminar Producto">
+                        <button type="button" className="delete-btn" title="Eliminar Producto" onClick={() => handleDeleteProduct(product._id)}>
                           ELIMINAR
                         </button>
                       </td>
@@ -269,9 +337,17 @@ function Admin() {
             <div className="inventory-grid">
               <div className="inv-card">
                 <label>SELECCIONAR PRODUCTO</label>
-                <select id="prod-select">
-                  <option value="25">Jersey Real Madrid Local (Stock: 25)</option>
-                  <option value="10">Jersey Argentina Local (Stock: 10)</option>
+                <select
+                  id="prod-select"
+                  value={selectedProductId}
+                  onChange={handleInventoryChange}
+                >
+                  <option value="" disabled>-- Selecciona un producto --</option>
+                  {products.map((product) => (
+                    <option key={product._id} value={product._id}>
+                      {product.nameproduct}
+                    </option>
+                  ))}
                 </select>
 
                 <div className="row">
@@ -280,18 +356,24 @@ function Admin() {
                     <input
                       type="number"
                       id="current-stock"
-                      value={currentStock}
+                      value={selectedStock}
                       readOnly
                       style={{ background: '#e9e9e9', cursor: 'not-allowed' }}
                     />
                   </div>
                   <div>
-                    <label>CANTIDAD A ANADIR</label>
-                    <input type="number" id="add-stock" placeholder="+0" />
+                    <label>CANTIDAD A AÑADIR</label>
+                    <input
+                      type="number"
+                      id="add-stock"
+                      placeholder="+0"
+                      value={addStock}
+                      onChange={handleAddStockChange}
+                    />
                   </div>
                 </div>
 
-                <button type="button" className="btn-black">
+                <button type="button" className="btn-black" onClick={handleUpdateInventory}>
                   ACTUALIZAR INVENTARIO
                 </button>
                 <p className="file-help" style={{ marginTop: '15px' }}>

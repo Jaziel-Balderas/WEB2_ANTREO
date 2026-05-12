@@ -10,6 +10,110 @@ function Profile() {
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(true);
   const location = useLocation();
+  const [photoChanged, setPhotoChanged] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [wishlistItems, setWishlistItems] = useState([]);
+
+  // Función para convertir imagen a Base64
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhoto(reader.result); // Esto guarda la imagen como string
+        setPhotoChanged(true);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Función para enviar los datos al backend
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+
+    const payload = {
+      usu_nameuser: username,
+      usu_mail: email,
+      usu_shipping_address: address,
+    };
+
+    if (photoChanged) {
+      payload.usu_photo = photo;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:3000/profile/update/${encodeURIComponent(authUser.username)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), // Ahora sí, el payload irá súper ligero
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert('¡Perfil actualizado con éxito!');
+        setPhotoChanged(false); // Reseteamos el estado para futuras actualizaciones
+
+        // Actualizamos localStorage
+        const updatedUser = { ...authUser, username: username, email: email, address: address };
+        if (photoChanged) updatedUser.photo = photo;
+        localStorage.setItem('authUser', JSON.stringify(updatedUser));
+
+      } else {
+        alert('Aviso: ' + data.message);
+      }
+    } catch (error) {
+      console.error('Error del fetch:', error);
+      alert('Hubo un error de conexión');
+    }
+  };
+
+  // Función para cambiar contraseña
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    
+    if (newPassword !== confirmPassword) {
+      alert('Las contraseñas no coinciden');
+      return;
+    }
+    
+    if (newPassword.length < 6) {
+      alert('La nueva contraseña debe tener al menos 6 caracteres');
+      return;
+    }
+
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+
+    const payload = {
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    };
+
+    try {
+      const response = await fetch(`http://localhost:3000/profile/change-password/${encodeURIComponent(authUser.username)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert('¡Contraseña actualizada con éxito!');
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+      } else {
+        alert('Aviso: ' + data.message);
+      }
+    } catch (error) {
+      console.error('Error del fetch:', error);
+      alert('Hubo un error de conexión');
+    }
+  };
 
   const pendingOrders = [
     {
@@ -52,35 +156,45 @@ function Profile() {
     },
   ];
 
-  const wishlistItems = [
-    {
-      id: 1,
-      name: 'Camiseta Alterna 2026',
-      category: 'Uniformes',
-      price: '$74.99',
-      note: 'Disponible en tallas S a XL.',
-    },
-    {
-      id: 2,
-      name: 'Sudadera Anthem Edition',
-      category: 'Abrigos',
-      price: '$64.50',
-      note: 'Tela termica para entrenamiento nocturno.',
-    },
-    {
-      id: 3,
-      name: 'Balon Edicion Torneo',
-      category: 'Accesorios',
-      price: '$32.00',
-      note: 'Modelo oficial con acabado texturizado.',
-    },
-  ];
 
   const currentSection = {
     '/profile/pedidos-pendientes': 'pending',
     '/profile/historial-compras': 'history',
     '/profile/wishlist': 'wishlist',
   }[location.pathname] || 'profile';
+
+  const fetchWishlist = async (username) => {
+    try {
+      const response = await fetch(`http://localhost:3000/wishlist/${encodeURIComponent(username)}`);
+      const data = await response.json();
+      if (data.success) {
+        setWishlistItems(data.items || []);
+      } else {
+        setWishlistItems([]);
+      }
+    } catch (error) {
+      console.error('Error al cargar wishlist:', error);
+      setWishlistItems([]);
+    }
+  };
+
+  const handleRemoveWishlistItem = async (productId) => {
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+    try {
+      const response = await fetch(`http://localhost:3000/wishlist/${encodeURIComponent(authUser.username)}/${encodeURIComponent(productId)}`, {
+        method: 'DELETE',
+      });
+      const data = await response.json();
+      if (data.success) {
+        setWishlistItems((prev) => prev.filter((item) => item.productId !== productId));
+      } else {
+        alert(data.message || 'No se pudo eliminar el item de wishlist');
+      }
+    } catch (error) {
+      console.error('Error al eliminar wishlist:', error);
+      alert('Error al eliminar el item de wishlist');
+    }
+  };
 
   const showMenu = () => setIsMenuOpen(true);
   const hideMenu = () => setIsMenuOpen(false);
@@ -114,6 +228,7 @@ function Profile() {
             setPhoto(authUser.photo || '');
             setAddress(authUser.address || '');
           }
+          fetchWishlist(authUser.username);
           setLoading(false);
         })
         .catch((error) => {
@@ -122,14 +237,14 @@ function Profile() {
           setEmail(authUser.email || '');
           setPhoto(authUser.photo || '');
           setAddress(authUser.address || '');
+          setWishlistItems([]);
           setLoading(false);
         });
     } else {
-      setLoading(false);
       alert('Debes iniciar sesion para acceder a tu perfil.');
       window.location.href = '/login';
     }
-  }, []);
+  }, [location.pathname]);
 
   const renderMainContent = () => {
     if (currentSection === 'pending') {
@@ -206,17 +321,27 @@ function Profile() {
           </div>
 
           <div className="wishlist-grid">
-            {wishlistItems.map((item) => (
-              <article key={item.id} className="wishlist-card">
-                <span className="wishlist-category">{item.category}</span>
-                <h4>{item.name}</h4>
-                <p>{item.note}</p>
-                <div className="wishlist-footer">
-                  <strong>{item.price}</strong>
-                  <button type="button" className="wishlist-action">Mover al carrito</button>
-                </div>
-              </article>
-            ))}
+            {wishlistItems.length === 0 ? (
+              <p>No tienes productos en tu wishlist.</p>
+            ) : (
+              wishlistItems.map((item) => (
+                <article key={item._id} className="wishlist-card">
+                  <span className="wishlist-category">{item.category}</span>
+                  <h4>{item.nameproduct}</h4>
+                  <p>{item.photo_product ? 'Añadido a favoritos' : 'Producto guardado'}</p>
+                  <div className="wishlist-footer">
+                    <strong>${Number(item.price).toLocaleString('es-MX')}</strong>
+                    <button
+                      type="button"
+                      className="wishlist-action"
+                      onClick={() => handleRemoveWishlistItem(item.productId)}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </div>
       );
@@ -225,25 +350,42 @@ function Profile() {
     return (
       <div className="inner-card">
         <h3>MIS DATOS</h3>
-        <form className="profile-form-compact">
+        <form className="profile-form-compact" onSubmit={handleUpdate}>
           <label>USUARIO</label>
-          <input type="text" value={username} readOnly />
+          <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
 
           <label>EMAIL</label>
-          <input type="email" value={email} readOnly />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
 
-          <label>NUEVA CONTRASENA</label>
-          <input type="password" value="********" readOnly />
-
-          <label>DIRECCION ENVIO</label>
-          <input type="text" value={address} readOnly />
+          <label>DIRECCIÓN ENVÍO</label>
+          <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} />
 
           <button type="submit" className="btn-blue-solid">
-            ACTUALIZAR
+            ACTUALIZAR DATOS
+          </button>
+        </form>
+
+        <hr style={{ margin: '20px 0', borderColor: '#ccc' }} />
+
+        <h3>CAMBIAR CONTRASEÑA</h3>
+        <form className="profile-form-compact" onSubmit={handleChangePassword}>
+          <label>CONTRASEÑA ACTUAL</label>
+          <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
+
+          <label>NUEVA CONTRASEÑA</label>
+          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+
+          <label>CONFIRMAR CONTRASEÑA</label>
+          <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+
+          <button type="submit" className="btn-blue-solid">
+            CAMBIAR CONTRASEÑA
           </button>
         </form>
       </div>
     );
+
+
   };
 
   return (
@@ -294,7 +436,13 @@ function Profile() {
             <label htmlFor="change-photo" className="btn-change-photo" title="Cambiar foto">
               <i className="bi bi-camera"></i>
             </label>
-            <input type="file" id="change-photo" hidden accept="image/*" />
+            <input
+              type="file"
+              id="change-photo"
+              hidden
+              accept="image/*"
+              onChange={handlePhotoChange}
+            />
           </div>
           {loading ? <p>Cargando datos...</p> : <h2>{username || 'Usuario'}</h2>}
 
