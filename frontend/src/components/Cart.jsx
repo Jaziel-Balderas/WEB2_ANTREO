@@ -72,6 +72,26 @@ function Cart() {
     [items],
   );
 
+  const handleCheckout = async () => {
+    if (items.length === 0) {
+      alert('Tu carrito está vacío.');
+      return;
+    }
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+    try {
+      const res = await axios.post('http://localhost:3000/pedidos', { username: authUser.username });
+      if (res.data.success) {
+        setItems([]);
+        alert(`¡Compra realizada con éxito! Tu número de pedido es ${res.data.pedido_id}.`);
+      } else {
+        alert('Error al procesar la compra: ' + res.data.message);
+      }
+    } catch (err) {
+      console.error('Error al finalizar compra:', err);
+      alert('Error de conexión al procesar la compra.');
+    }
+  };
+
   return (
     <div className="cart-page">
       <section className="header">
@@ -167,7 +187,7 @@ function Cart() {
             <span>TOTAL</span>
             <span>${subtotal.toLocaleString()}</span>
           </div>
-          <button type="button" className="checkout-btn">FINALIZAR COMPRA</button>
+          <button type="button" className="checkout-btn" onClick={handleCheckout}>FINALIZAR COMPRA</button>
           <Link to="/store" className="keep-shopping">
             Seguir comprando
           </Link>

@@ -7,6 +7,7 @@
     const { saveProduct, getProducts, deleteProduct, updateProductStock } = require('./Controlador/ProductosController');
     const { addWishlistItem, getWishlist, removeWishlistItem } = require('./Controlador/WishlistController');
     const { addCartItem, getCart, updateCartItemQty, removeCartItem } = require('./Controlador/CarritoController');
+    const { realizarCompra, getPedidosPendientes, getHistorialCompras } = require('./Controlador/PedidosController');
 
     const app = express();
     app.use(cors());
@@ -49,6 +50,9 @@
         app.put('/cart/:username/:productId', (req, res) => updateCartItemQty(req, res, db));
         app.delete('/cart/:username/:productId', (req, res) => removeCartItem(req, res, db));
         app.delete('/products/:id', (req, res) => deleteProduct(req, res, db));
+        app.post('/pedidos', (req, res) => realizarCompra(req, res, db));
+        app.get('/pedidos/pendientes/:username', (req, res) => getPedidosPendientes(req, res, db));
+        app.get('/pedidos/historial/:username', (req, res) => getHistorialCompras(req, res, db));
         app.put('/profile/update/:username', (req, res) => {
             console.log('PUT request to /profile/update/:username', req.params.username, req.body);
             updateUser(req, res, db);
