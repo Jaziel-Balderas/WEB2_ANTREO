@@ -119,4 +119,49 @@ async function getHistorialCompras(req, res, db) {
     }
 }
 
-module.exports = { realizarCompra, getPedidosPendientes, getHistorialCompras };
+const VALID_STATUSES = ['Pago confirmado', 'Procesado', 'Empaquetando', 'Enviandose', 'Entregado'];
+
+async function getAllPedidos(req, res, db) {
+    const pedidosModel = new PedidosModel(db);
+    const detalleModel = new DetallePedidosModel(db);
+
+    try {
+        const pedidos = await pedidosModel.getAll();
+
+        const pedidosConDetalle = await Promise.all(
+            pedidos.map(async (pedido) => {
+                const detalles = await detalleModel.getByPedidoId(pedido.pedido_id);
+                return { ...pedido, detalles };
+            })
+        );
+
+        return res.json({ success: true, pedidos: pedidosConDetalle });
+    } catch (err) {
+        console.error('Error al obtener todos los pedidos:', err);
+        return res.status(500).json({ success: false, message: 'Error interno del servidor' });
+    }
+}
+
+async function updatePedidoStatus(req, res, db) {
+    const { pedido_id } = req.params;
+    const { status } = req.body;
+
+    if (!VALID_STATUSES.includes(status)) {
+        return res.status(400).json({ success: false, message: 'Estatus no valido' });
+    }
+
+    const pedidosModel = new PedidosModel(db);
+
+    try {
+        const result = await pedidosModel.updateStatus(pedido_id, status);
+        if (result.modifiedCount > 0) {
+            return res.json({ success: true, message: 'Estatus actualizado' });
+        }
+        return res.json({ success: false, message: 'No se encontro el pedido' });
+    } catch (err) {
+        console.error('Error al actualizar estatus:', err);
+        return res.status(500).json({ success: false, message: 'Error interno del servidor' });
+    }
+}
+
+module.exports = { realizarCompra, getPedidosPendientes, getHistorialCompras, getAllPedidos, updatePedidoStatus };

@@ -7,7 +7,8 @@
     const { saveProduct, getProducts, deleteProduct, updateProductStock } = require('./Controlador/ProductosController');
     const { addWishlistItem, getWishlist, removeWishlistItem } = require('./Controlador/WishlistController');
     const { addCartItem, getCart, updateCartItemQty, removeCartItem } = require('./Controlador/CarritoController');
-    const { realizarCompra, getPedidosPendientes, getHistorialCompras } = require('./Controlador/PedidosController');
+    const { realizarCompra, getPedidosPendientes, getHistorialCompras, getAllPedidos, updatePedidoStatus } = require('./Controlador/PedidosController');
+    const { getVentasMensual, getTopVendidos, getAuditoriaInventario, getBajoStock } = require('./Controlador/ReportesController');
 
     const app = express();
     app.use(cors());
@@ -57,6 +58,12 @@
             console.log('PUT request to /profile/update/:username', req.params.username, req.body);
             updateUser(req, res, db);
         });
+        app.get('/admin/pedidos', (req, res) => getAllPedidos(req, res, db));
+        app.put('/admin/pedidos/:pedido_id/status', (req, res) => updatePedidoStatus(req, res, db));
+        app.get('/reportes/ventas-mensual', (req, res) => getVentasMensual(req, res, db));
+        app.get('/reportes/top-vendidos', (req, res) => getTopVendidos(req, res, db));
+        app.get('/reportes/auditoria-inventario', (req, res) => getAuditoriaInventario(req, res, db));
+        app.get('/reportes/bajo-stock', (req, res) => getBajoStock(req, res, db));
         app.put('/profile/change-password/:username', (req, res) => {
             console.log('PUT request to /profile/change-password/:username', req.params.username);
             changePassword(req, res, db);

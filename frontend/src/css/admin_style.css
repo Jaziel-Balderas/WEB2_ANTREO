@@ -353,6 +353,67 @@ h1 {
     }
 }
 
+.report-result {
+    margin-top: 30px;
+    text-align: left;
+    overflow-x: auto;
+}
+
+.report-title {
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    margin-bottom: 15px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.report-total-row {
+    background: #f0f4ff;
+    font-weight: 700;
+}
+
+.badge-alert {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.badge-danger {
+    background: #cc0000;
+    color: #fff;
+}
+
+.badge-warning {
+    background: #cc6600;
+    color: #fff;
+}
+
+@media print {
+    .nav-simple,
+    .tabs-menu,
+    .logout-link,
+    .no-print,
+    .print-box,
+    .report-container > p,
+    .report-container > h1 {
+        display: none !important;
+    }
+
+    .report-result {
+        display: block !important;
+    }
+
+    .content {
+        padding: 0;
+    }
+
+    .admin-table {
+        min-width: 0;
+    }
+}
+
 .report-container {
     max-width: 600px;
     margin: 40px auto;

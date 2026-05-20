@@ -20,6 +20,17 @@ class PedidosModel {
             .sort({ fecha: -1 })
             .toArray();
     }
+
+    async getAll() {
+        return await this.collection.find({}).sort({ fecha: -1 }).toArray();
+    }
+
+    async updateStatus(pedido_id, status) {
+        return await this.collection.updateOne(
+            { pedido_id },
+            { $set: { status } }
+        );
+    }
 }
 
 module.exports = PedidosModel;

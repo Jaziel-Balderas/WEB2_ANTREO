@@ -14,8 +14,14 @@ function Admin() {
   const [activeTab, setActiveTab] = useState('subir');
   const [previewImage, setPreviewImage] = useState('');
   const [reportType, setReportType] = useState('');
+  const [reportData, setReportData] = useState([]);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportGenerated, setReportGenerated] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [products, setProducts] = useState([]);
+  const [pedidos, setPedidos] = useState([]);
+  const [pedidoStatuses, setPedidoStatuses] = useState({});
+  const [pedidosMsg, setPedidosMsg] = useState({});
   const [message, setMessage] = useState('');
   const [selectedProductId, setSelectedProductId] = useState('');
   const [selectedStock, setSelectedStock] = useState(0);
@@ -36,9 +42,25 @@ function Admin() {
     }
   };
 
+  const loadPedidos = async () => {
+    try {
+      const res = await axios.get('http://localhost:3000/admin/pedidos');
+      if (res.data.success) {
+        const lista = res.data.pedidos || [];
+        setPedidos(lista);
+        const statuses = {};
+        lista.forEach((p) => { statuses[p.pedido_id] = p.status; });
+        setPedidoStatuses(statuses);
+      }
+    } catch (err) {
+      console.error('No se pudieron obtener pedidos:', err.message);
+    }
+  };
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProducts();
+    loadPedidos();
   }, []);
 
   const handleChange = (e) => {
@@ -171,13 +193,202 @@ function Admin() {
     }
   };
 
-  const handleReportPreview = () => {
+  const handlePedidoStatusChange = (pedido_id, value) => {
+    setPedidoStatuses((prev) => ({ ...prev, [pedido_id]: value }));
+  };
+
+  const handleUpdatePedidoStatus = async (pedido_id) => {
+    const status = pedidoStatuses[pedido_id];
+    try {
+      const res = await axios.put(`http://localhost:3000/admin/pedidos/${pedido_id}/status`, { status });
+      setPedidosMsg((prev) => ({
+        ...prev,
+        [pedido_id]: { text: res.data.message, ok: res.data.success }
+      }));
+      setTimeout(() => setPedidosMsg((prev) => { const n = { ...prev }; delete n[pedido_id]; return n; }), 3000);
+    } catch (err) {
+      setPedidosMsg((prev) => ({ ...prev, [pedido_id]: { text: 'Error al actualizar', ok: false } }));
+    }
+  };
+
+  const handleReportTypeChange = (e) => {
+    setReportType(e.target.value);
+    setReportData([]);
+    setReportGenerated(false);
+  };
+
+  const handleReportPreview = async () => {
     if (!reportType) {
       window.alert('Por favor, selecciona un reporte primero.');
       return;
     }
 
-    window.alert(`Reporte seleccionado: ${reportType}`);
+    const endpoints = {
+      ventas_mensual: '/reportes/ventas-mensual',
+      top_vendidos: '/reportes/top-vendidos',
+      auditoria_fisica: '/reportes/auditoria-inventario',
+      bajo_stock: '/reportes/bajo-stock',
+    };
+
+    setReportLoading(true);
+    setReportData([]);
+    setReportGenerated(false);
+
+    try {
+      const res = await axios.get(`http://localhost:3000${endpoints[reportType]}`);
+      if (res.data.success) {
+        setReportData(res.data.data);
+        setReportGenerated(true);
+      }
+    } catch (err) {
+      console.error('Error al obtener reporte:', err);
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
+  const renderReport = () => {
+    if (!reportGenerated) return null;
+    if (reportData.length === 0) return <p style={{ textAlign: 'center', marginTop: '20px' }}>No hay datos disponibles para este reporte.</p>;
+
+    if (reportType === 'ventas_mensual') {
+      return (
+        <div className="report-result" id="report-print-area">
+          <h2 className="report-title">REPORTE DE VENTAS MENSUAL</h2>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>MES</th>
+                  <th>No. PEDIDOS</th>
+                  <th>TOTAL VENTAS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reportData.map((row, i) => (
+                  <tr key={i}>
+                    <td>{row.mes}</td>
+                    <td>{row.numPedidos}</td>
+                    <td>${Number(row.totalVentas).toLocaleString('es-MX')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" className="btn-black no-print" onClick={() => window.print()}>IMPRIMIR</button>
+        </div>
+      );
+    }
+
+    if (reportType === 'top_vendidos') {
+      return (
+        <div className="report-result" id="report-print-area">
+          <h2 className="report-title">PRODUCTOS MAS VENDIDOS (TOP 5)</h2>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>PRODUCTO</th>
+                  <th>CATEGORIA</th>
+                  <th>UNIDADES VENDIDAS</th>
+                  <th>INGRESOS TOTALES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reportData.map((row, i) => (
+                  <tr key={i}>
+                    <td>{i + 1}</td>
+                    <td>{row.producto}</td>
+                    <td>{row.categoria}</td>
+                    <td>{row.totalVendidos}</td>
+                    <td>${Number(row.totalIngresos).toLocaleString('es-MX')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" className="btn-black no-print" onClick={() => window.print()}>IMPRIMIR</button>
+        </div>
+      );
+    }
+
+    if (reportType === 'auditoria_fisica') {
+      const totalValor = reportData.reduce((acc, r) => acc + r.stockSistema * r.precio, 0);
+      return (
+        <div className="report-result" id="report-print-area">
+          <h2 className="report-title">INVENTARIO PARA AUDITORIA (FISICO VS SISTEMA)</h2>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>PRODUCTO</th>
+                  <th>CATEGORIA</th>
+                  <th>STOCK SISTEMA</th>
+                  <th>PRECIO UNITARIO</th>
+                  <th>VALOR TOTAL</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reportData.map((row, i) => (
+                  <tr key={i}>
+                    <td>{row.producto}</td>
+                    <td>{row.categoria}</td>
+                    <td>{row.stockSistema}</td>
+                    <td>${Number(row.precio).toLocaleString('es-MX')}</td>
+                    <td>${Number(row.stockSistema * row.precio).toLocaleString('es-MX')}</td>
+                  </tr>
+                ))}
+                <tr className="report-total-row">
+                  <td colSpan="4"><strong>VALOR TOTAL EN INVENTARIO</strong></td>
+                  <td><strong>${Number(totalValor).toLocaleString('es-MX')}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" className="btn-black no-print" onClick={() => window.print()}>IMPRIMIR</button>
+        </div>
+      );
+    }
+
+    if (reportType === 'bajo_stock') {
+      return (
+        <div className="report-result" id="report-print-area">
+          <h2 className="report-title">ALERTA DE BAJO STOCK (CRITICO)</h2>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>PRODUCTO</th>
+                  <th>CATEGORIA</th>
+                  <th>STOCK ACTUAL</th>
+                  <th>PRECIO</th>
+                  <th>ALERTA</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reportData.map((row, i) => (
+                  <tr key={i}>
+                    <td>{row.producto}</td>
+                    <td>{row.categoria}</td>
+                    <td style={{ color: row.stockActual === 0 ? '#cc0000' : '#cc6600', fontWeight: 'bold' }}>{row.stockActual}</td>
+                    <td>${Number(row.precio).toLocaleString('es-MX')}</td>
+                    <td>
+                      <span className={`badge-alert ${row.alerta === 'SIN STOCK' ? 'badge-danger' : 'badge-warning'}`}>
+                        {row.alerta}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" className="btn-black no-print" onClick={() => window.print()}>IMPRIMIR</button>
+        </div>
+      );
+    }
+
+    return null;
   };
 
   return (
@@ -299,37 +510,68 @@ function Admin() {
 
           <div className={`tab-content ${activeTab === 'pedidos' ? 'active' : ''}`}>
             <h1>GESTION DE PEDIDOS</h1>
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>ID Pedido</th>
-                  <th>Cliente</th>
-                  <th>Producto</th>
-                  <th>Estatus Actual</th>
-                  <th>Accion</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-label="ID Pedido">#1024</td>
-                  <td data-label="Cliente">Juan Perez</td>
-                  <td data-label="Producto">Jersey Mexico L</td>
-                  <td data-label="Estatus">
-                    <select className="status-select">
-                      <option>Procesado</option>
-                      <option>Empaquetando</option>
-                      <option>Enviandose</option>
-                      <option>Entregado</option>
-                    </select>
-                  </td>
-                  <td data-label="Accion">
-                    <button type="button" className="btn-black btn-small">
-                      ACTUALIZAR
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div style={{ overflowX: 'auto' }}>
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID PEDIDO</th>
+                    <th>CLIENTE</th>
+                    <th>FECHA</th>
+                    <th>PRODUCTOS</th>
+                    <th>TOTAL</th>
+                    <th>ESTATUS</th>
+                    <th>ACCION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pedidos.length === 0 && (
+                    <tr>
+                      <td colSpan="7">No hay pedidos registrados.</td>
+                    </tr>
+                  )}
+                  {pedidos.map((pedido) => (
+                    <tr key={pedido.pedido_id}>
+                      <td><strong>{pedido.pedido_id}</strong></td>
+                      <td>{pedido.username}</td>
+                      <td>{new Date(pedido.fecha).toLocaleDateString('es-MX')}</td>
+                      <td style={{ textAlign: 'left', fontSize: '0.85rem' }}>
+                        {(pedido.detalles || []).map((d, i) => (
+                          <div key={i}>{d.nameproduct} ×{d.qty}</div>
+                        ))}
+                      </td>
+                      <td>${Number(pedido.total).toLocaleString('es-MX')}</td>
+                      <td>
+                        <select
+                          className="status-select"
+                          value={pedidoStatuses[pedido.pedido_id] || pedido.status}
+                          onChange={(e) => handlePedidoStatusChange(pedido.pedido_id, e.target.value)}
+                        >
+                          <option value="Pago confirmado">Pago confirmado</option>
+                          <option value="Procesado">Procesado</option>
+                          <option value="Empaquetando">Empaquetando</option>
+                          <option value="Enviandose">Enviandose</option>
+                          <option value="Entregado">Entregado</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn-black btn-small"
+                          onClick={() => handleUpdatePedidoStatus(pedido.pedido_id)}
+                        >
+                          ACTUALIZAR
+                        </button>
+                        {pedidosMsg[pedido.pedido_id] && (
+                          <div style={{ fontSize: '0.75rem', marginTop: '5px', color: pedidosMsg[pedido.pedido_id].ok ? 'green' : 'red' }}>
+                            {pedidosMsg[pedido.pedido_id].text}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div className={`tab-content ${activeTab === 'inventario' ? 'active' : ''}`}>
@@ -391,7 +633,7 @@ function Admin() {
               <div className="print-box">
                 <div className="report-selector">
                   <label>TIPO DE REPORTE</label>
-                  <select id="reporteSelect" value={reportType} onChange={(e) => setReportType(e.target.value)}>
+                  <select id="reporteSelect" value={reportType} onChange={handleReportTypeChange}>
                     <option value="" disabled>
                       -- Selecciona una opcion --
                     </option>
@@ -403,11 +645,13 @@ function Admin() {
                 </div>
 
                 <div className="report-actions">
-                  <button type="button" onClick={handleReportPreview} className="btn-black">
-                    VER VISTA PREVIA / IMPRIMIR
+                  <button type="button" onClick={handleReportPreview} className="btn-black" disabled={reportLoading}>
+                    {reportLoading ? 'CARGANDO...' : 'VER VISTA PREVIA / IMPRIMIR'}
                   </button>
                 </div>
               </div>
+
+              {renderReport()}
             </div>
           </div>
         </div>
