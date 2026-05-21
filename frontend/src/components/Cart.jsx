@@ -6,6 +6,9 @@ import '../css/cartshopping.css';
 function Cart() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [items, setItems] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [cardData, setCardData] = useState({ numero: '', nombre: '', expiracion: '', cvv: '' });
+  const [errors, setErrors] = useState({});
 
   const showMenu = () => setIsMenuOpen(true);
   const hideMenu = () => setIsMenuOpen(false);
@@ -71,6 +74,78 @@ function Cart() {
     () => items.reduce((acc, item) => acc + item.price * item.qty, 0),
     [items],
   );
+
+  const formatCardNumber = (value) => {
+    return value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+  };
+
+  const formatExpiracion = (value) => {
+    const digits = value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length >= 3) return digits.slice(0, 2) + '/' + digits.slice(2);
+    return digits;
+  };
+
+  const handleCardChange = (e) => {
+    const { name, value } = e.target;
+    let formatted = value;
+    if (name === 'numero') formatted = formatCardNumber(value);
+    if (name === 'expiracion') formatted = formatExpiracion(value);
+    if (name === 'cvv') formatted = value.replace(/\D/g, '').slice(0, 4);
+    setCardData((prev) => ({ ...prev, [name]: formatted }));
+    setErrors((prev) => ({ ...prev, [name]: '' }));
+  };
+
+  const validateCard = () => {
+    const newErrors = {};
+    const digits = cardData.numero.replace(/\s/g, '');
+    if (digits.length !== 16) newErrors.numero = 'El número debe tener 16 dígitos';
+
+    if (!cardData.nombre.trim()) newErrors.nombre = 'El nombre es obligatorio';
+    else if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(cardData.nombre)) newErrors.nombre = 'Solo se permiten letras';
+
+    const [mm, yy] = cardData.expiracion.split('/');
+    const now = new Date();
+    const mes = parseInt(mm, 10);
+    const anio = 2000 + parseInt(yy, 10);
+    if (!mm || !yy || mes < 1 || mes > 12) {
+      newErrors.expiracion = 'Formato inválido (MM/AA)';
+    } else if (anio < now.getFullYear() || (anio === now.getFullYear() && mes < now.getMonth() + 1)) {
+      newErrors.expiracion = 'La tarjeta está vencida';
+    }
+
+    if (cardData.cvv.length < 3) newErrors.cvv = 'El CVV debe tener 3 o 4 dígitos';
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleCheckout = () => {
+    if (items.length === 0) {
+      alert('Tu carrito está vacío.');
+      return;
+    }
+    setCardData({ numero: '', nombre: '', expiracion: '', cvv: '' });
+    setErrors({});
+    setShowModal(true);
+  };
+
+  const handleConfirmarPago = async () => {
+    if (!validateCard()) return;
+    const authUser = JSON.parse(localStorage.getItem('authUser'));
+    try {
+      const res = await axios.post('http://localhost:3000/pedidos', { username: authUser.username });
+      if (res.data.success) {
+        setItems([]);
+        setShowModal(false);
+        alert(`¡Compra realizada con éxito! Tu número de pedido es ${res.data.pedido_id}.`);
+      } else {
+        alert('Error al procesar la compra: ' + res.data.message);
+      }
+    } catch (err) {
+      console.error('Error al finalizar compra:', err);
+      alert('Error de conexión al procesar la compra.');
+    }
+  };
 
   return (
     <div className="cart-page">
@@ -167,7 +242,7 @@ function Cart() {
             <span>TOTAL</span>
             <span>${subtotal.toLocaleString()}</span>
           </div>
-          <button type="button" className="checkout-btn">FINALIZAR COMPRA</button>
+          <button type="button" className="checkout-btn" onClick={handleCheckout}>FINALIZAR COMPRA</button>
           <Link to="/store" className="keep-shopping">
             Seguir comprando
           </Link>
@@ -182,6 +257,77 @@ function Cart() {
         </div>
         <p>LA CASACA</p>
       </section>
+
+      {showModal && (
+        <div className="modal-overlay">
+          <div className="modal-card">
+            <h3>DATOS DE PAGO</h3>
+            <p className="modal-subtitle">Total a pagar: <strong>${subtotal.toLocaleString()}</strong></p>
+
+            <div className="modal-field">
+              <label>NÚMERO DE TARJETA</label>
+              <input
+                type="text"
+                name="numero"
+                placeholder="0000 0000 0000 0000"
+                value={cardData.numero}
+                onChange={handleCardChange}
+                className={errors.numero ? 'input-error' : ''}
+              />
+              {errors.numero && <span className="field-error">{errors.numero}</span>}
+            </div>
+
+            <div className="modal-field">
+              <label>NOMBRE DEL TITULAR</label>
+              <input
+                type="text"
+                name="nombre"
+                placeholder="Como aparece en la tarjeta"
+                value={cardData.nombre}
+                onChange={handleCardChange}
+                className={errors.nombre ? 'input-error' : ''}
+              />
+              {errors.nombre && <span className="field-error">{errors.nombre}</span>}
+            </div>
+
+            <div className="modal-row">
+              <div className="modal-field">
+                <label>VENCIMIENTO</label>
+                <input
+                  type="text"
+                  name="expiracion"
+                  placeholder="MM/AA"
+                  value={cardData.expiracion}
+                  onChange={handleCardChange}
+                  className={errors.expiracion ? 'input-error' : ''}
+                />
+                {errors.expiracion && <span className="field-error">{errors.expiracion}</span>}
+              </div>
+              <div className="modal-field">
+                <label>CVV</label>
+                <input
+                  type="password"
+                  name="cvv"
+                  placeholder="•••"
+                  value={cardData.cvv}
+                  onChange={handleCardChange}
+                  className={errors.cvv ? 'input-error' : ''}
+                />
+                {errors.cvv && <span className="field-error">{errors.cvv}</span>}
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button type="button" className="btn-cancelar" onClick={() => setShowModal(false)}>
+                CANCELAR
+              </button>
+              <button type="button" className="btn-pagar" onClick={handleConfirmarPago}>
+                PAGAR
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

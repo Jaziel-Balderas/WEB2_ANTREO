@@ -15,6 +15,8 @@ function Profile() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [wishlistItems, setWishlistItems] = useState([]);
+  const [pendingOrders, setPendingOrders] = useState([]);
+  const [historialPedidos, setHistorialPedidos] = useState([]);
 
   // Función para convertir imagen a Base64
   const handlePhotoChange = (e) => {
@@ -115,46 +117,6 @@ function Profile() {
     }
   };
 
-  const pendingOrders = [
-    {
-      id: 'ANT-3012',
-      date: '18 Abr 2026',
-      status: 'Preparando envio',
-      total: '$124.99',
-      summary: 'Camiseta local 2026, short oficial y medias de entrenamiento.',
-    },
-    {
-      id: 'ANT-3018',
-      date: '20 Abr 2026',
-      status: 'Pago confirmado',
-      total: '$58.50',
-      summary: 'Balon de partido y botella termica del club.',
-    },
-  ];
-
-  const purchaseHistory = [
-    {
-      id: 'ANT-2950',
-      date: '04 Mar 2026',
-      amount: '$89.90',
-      products: 'Chaqueta rompevientos + gorra oficial',
-      state: 'Entregado',
-    },
-    {
-      id: 'ANT-2877',
-      date: '16 Ene 2026',
-      amount: '$132.00',
-      products: 'Kit visitante 2025 y mochila de entrenamiento',
-      state: 'Entregado',
-    },
-    {
-      id: 'ANT-2809',
-      date: '21 Nov 2025',
-      amount: '$41.75',
-      products: 'Bufanda premium y llavero coleccionable',
-      state: 'Entregado',
-    },
-  ];
 
 
   const currentSection = {
@@ -162,6 +124,36 @@ function Profile() {
     '/profile/historial-compras': 'history',
     '/profile/wishlist': 'wishlist',
   }[location.pathname] || 'profile';
+
+  const fetchHistorial = async (username) => {
+    try {
+      const response = await fetch(`http://localhost:3000/pedidos/historial/${encodeURIComponent(username)}`);
+      const data = await response.json();
+      if (data.success) {
+        setHistorialPedidos(data.pedidos || []);
+      } else {
+        setHistorialPedidos([]);
+      }
+    } catch (error) {
+      console.error('Error al cargar historial:', error);
+      setHistorialPedidos([]);
+    }
+  };
+
+  const fetchPendingOrders = async (username) => {
+    try {
+      const response = await fetch(`http://localhost:3000/pedidos/pendientes/${encodeURIComponent(username)}`);
+      const data = await response.json();
+      if (data.success) {
+        setPendingOrders(data.pedidos || []);
+      } else {
+        setPendingOrders([]);
+      }
+    } catch (error) {
+      console.error('Error al cargar pedidos pendientes:', error);
+      setPendingOrders([]);
+    }
+  };
 
   const fetchWishlist = async (username) => {
     try {
@@ -229,6 +221,8 @@ function Profile() {
             setAddress(authUser.address || '');
           }
           fetchWishlist(authUser.username);
+          fetchPendingOrders(authUser.username);
+          fetchHistorial(authUser.username);
           setLoading(false);
         })
         .catch((error) => {
@@ -238,6 +232,8 @@ function Profile() {
           setPhoto(authUser.photo || '');
           setAddress(authUser.address || '');
           setWishlistItems([]);
+          setPendingOrders([]);
+          setHistorialPedidos([]);
           setLoading(false);
         });
     } else {
@@ -259,22 +255,34 @@ function Profile() {
           </div>
 
           <div className="activity-stack">
-            {pendingOrders.map((order) => (
-              <article key={order.id} className="activity-item order-item">
-                <div className="activity-item-top">
-                  <div>
-                    <span className="item-label">Pedido</span>
-                    <h4>{order.id}</h4>
-                  </div>
-                  <span className="status-pill pending">{order.status}</span>
-                </div>
-                <p>{order.summary}</p>
-                <div className="activity-meta">
-                  <span>{order.date}</span>
-                  <strong>{order.total}</strong>
-                </div>
-              </article>
-            ))}
+            {pendingOrders.length === 0 ? (
+              <p>No tienes pedidos pendientes.</p>
+            ) : (
+              pendingOrders.map((order) => {
+                const resumen = order.detalles
+                  ? order.detalles.map((d) => `${d.nameproduct} x${d.qty}`).join(', ')
+                  : '';
+                const fecha = new Date(order.fecha).toLocaleDateString('es-MX', {
+                  day: '2-digit', month: 'short', year: 'numeric',
+                });
+                return (
+                  <article key={order.pedido_id} className="activity-item order-item">
+                    <div className="activity-item-top">
+                      <div>
+                        <span className="item-label">Pedido</span>
+                        <h4>{order.pedido_id}</h4>
+                      </div>
+                      <span className="status-pill pending">{order.status}</span>
+                    </div>
+                    <p>{resumen}</p>
+                    <div className="activity-meta">
+                      <span>{fecha}</span>
+                      <strong>${Number(order.total).toLocaleString('es-MX')}</strong>
+                    </div>
+                  </article>
+                );
+              })
+            )}
           </div>
         </div>
       );
@@ -288,22 +296,37 @@ function Profile() {
               <p className="activity-kicker">Resumen</p>
               <h3>Historial de Compras</h3>
             </div>
-            <span className="activity-badge">{purchaseHistory.length} compras</span>
+            <span className="activity-badge">{historialPedidos.length} compras</span>
           </div>
 
           <div className="history-table">
-            {purchaseHistory.map((purchase) => (
-              <article key={purchase.id} className="history-row">
-                <div>
-                  <span className="item-label">{purchase.date}</span>
-                  <h4>{purchase.products}</h4>
-                </div>
-                <div className="history-side">
-                  <strong>{purchase.amount}</strong>
-                  <span className="status-pill delivered">{purchase.state}</span>
-                </div>
-              </article>
-            ))}
+            {historialPedidos.length === 0 ? (
+              <p>No tienes compras registradas.</p>
+            ) : (
+              historialPedidos.map((pedido) => {
+                const productos = pedido.detalles
+                  ? pedido.detalles.map((d) => `${d.nameproduct} x${d.qty}`).join(', ')
+                  : '';
+                const fecha = new Date(pedido.fecha).toLocaleDateString('es-MX', {
+                  day: '2-digit', month: 'short', year: 'numeric',
+                });
+                const esEntregado = pedido.status === 'Entregado';
+                return (
+                  <article key={pedido.pedido_id} className="history-row">
+                    <div>
+                      <span className="item-label">{fecha} · {pedido.pedido_id}</span>
+                      <h4>{productos}</h4>
+                    </div>
+                    <div className="history-side">
+                      <strong>${Number(pedido.total).toLocaleString('es-MX')}</strong>
+                      <span className={`status-pill ${esEntregado ? 'delivered' : 'pending'}`}>
+                        {pedido.status}
+                      </span>
+                    </div>
+                  </article>
+                );
+              })
+            )}
           </div>
         </div>
       );
@@ -449,7 +472,7 @@ function Profile() {
           <div className="mini-stats">
             <div className="m-stat">
               <span>PEDIDOS</span>
-              <strong>{purchaseHistory.length + pendingOrders.length}</strong>
+              <strong>{historialPedidos.length}</strong>
             </div>
             <div className="m-stat">
               <span>PENDIENTES</span>
